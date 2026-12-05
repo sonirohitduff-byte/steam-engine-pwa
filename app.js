@@ -139,14 +139,25 @@ document.addEventListener("DOMContentLoaded", async () => {
             event.outcome
           ];
 
-          cells.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent = value == null ? "--" : String(value);
-            row.appendChild(cell);
-          });
+          cells.forEach((value, index) => {
+  const cell = document.createElement("td");
 
-          tbody.appendChild(row);
-        });
+  if (index === 4 || index === 5) {
+    cell.textContent =
+      value == null ? "--" : `${Number(value).toFixed(2)}%`;
+  }
+  else if (index === 6) {
+    const range = value == null ? "--" :
+      value.replace(/[\d.]+/g, n => Number(n).toFixed(2));
+
+    cell.textContent = range;
+  }
+  else {
+    cell.textContent = value == null ? "--" : String(value);
+  }
+
+  row.appendChild(cell);
+});
 
         historyData.replaceChildren(table);
       }
