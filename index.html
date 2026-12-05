@@ -21,29 +21,47 @@
       <h2>NIFTY 50</h2>
       <p id="market-status">DATA NOT CONNECTED</p>
       <h3 id="market-price">--</h3>
-      <small>Live market data will appear here</small>
+      <small>Live market data not connected</small>
     </section>
 
     <section class="dashboard">
       <div class="card">
         <h3>Scanner</h3>
         <p>5 / 10 / 15 / 30 Min</p>
-        <span>Waiting for data</span>
+        <span>Waiting for live data</span>
       </div>
+
       <div class="card">
         <h3>Probability</h3>
-        <p>Pattern Statistics</p>
-        <span>Research mode</span>
+        <p>Historical Pattern Statistics</p>
+        <span id="probability-status">Loading data...</span>
       </div>
+
       <div class="card">
         <h3>History</h3>
         <p>Previous Signals</p>
-        <span>No data connected</span>
+        <span id="history-status">Loading data...</span>
       </div>
+
       <div class="card">
         <h3>Telegram</h3>
         <p>Alert Connection</p>
-        <span>Not connected</span>
+        <span>OFFLINE</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Probability Analysis</h2>
+      <p>Historical NIFTY 50 Pattern Statistics</p>
+      <div id="probability-table">
+        Loading probability data...
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Historical Signal Records</h2>
+      <div id="history-data">
+        Loading historical events...
       </div>
     </section>
   </main>
@@ -53,14 +71,15 @@
   </footer>
 
   <script src="app.js"></script>
+
   <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("STEAM ENGINE PWA Ready"))
-      .catch((error) => console.log("PWA Error:", error));
-  });
-}
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("STEAM ENGINE PWA Ready"))
+          .catch((error) => console.log("PWA Error:", error));
+      });
+    }
+  </script>
 </body>
 </html>
