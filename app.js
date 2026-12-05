@@ -16,7 +16,6 @@ document.addEventListener("DOMContentLoaded", async () => {
   const probabilityTable = document.getElementById("probability-table");
   const historyData = document.getElementById("history-data");
 
-  // Create a separate section for stored candles
   const candleSection = document.createElement("section");
   candleSection.id = "realtime-candle-section";
 
@@ -35,8 +34,13 @@ document.addEventListener("DOMContentLoaded", async () => {
   const candleStatus = document.getElementById("candle-status");
   const candleData = document.getElementById("candle-data");
 
-  // Load stored candles from D1 Database
+  let candleRefreshRunning = false;
+
   async function loadRealtimeCandles() {
+    if (candleRefreshRunning) return;
+
+    candleRefreshRunning = true;
+
     try {
       const url = new URL(
         `${API_BASE}/api/realtime-candles`
@@ -63,11 +67,10 @@ document.addEventListener("DOMContentLoaded", async () => {
       const candles = data.candles || [];
 
       candleStatus.textContent =
-        `${candles.length} candles loaded | Source: Groww | Database`;
+        `${candles.length} candles loaded | Source: Groww | Database | Last refresh: ${new Date().toLocaleTimeString("en-IN")}`;
 
       if (candles.length === 0) {
-        candleData.textContent =
-          "No stored candles available.";
+        candleData.textContent = "No stored candles available.";
         return;
       }
 
@@ -107,13 +110,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         cells.forEach(value => {
           const cell = document.createElement("td");
-
-          if (value === null || value === undefined) {
-            cell.textContent = "--";
-          } else {
-            cell.textContent = String(value);
-          }
-
+          cell.textContent =
+            value == null ? "--" : String(value);
           row.appendChild(cell);
         });
 
@@ -122,25 +120,24 @@ document.addEventListener("DOMContentLoaded", async () => {
 
       candleData.replaceChildren(table);
 
-      console.log("REALTIME CANDLES LOADED:", candles.length);
+      console.log("REALTIME CANDLES REFRESHED:", candles.length);
 
     } catch (error) {
       candleStatus.textContent =
-        "Could not load stored candle data.";
-
-      candleData.textContent = error.message;
+        "Could not refresh stored candle data.";
 
       console.error("CANDLE DATA ERROR:", error);
+
+    } finally {
+      candleRefreshRunning = false;
     }
   }
 
-  // Existing historical and probability data
+  // Load historical and probability data once
   try {
     const response = await fetch(
       `${API_BASE}/api/data`,
-      {
-        cache: "no-store"
-      }
+      { cache: "no-store" }
     );
 
     if (!response.ok) {
@@ -171,7 +168,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         `${events.length} historical events`;
     }
 
-    // Calculate matched outcomes for each pattern group
+    // Calculate matched outcomes
     const accuracyMap = new Map();
 
     events.forEach(event => {
@@ -287,7 +284,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
-    // Historical records: show latest 20
+    // Historical records: latest 20
     if (historyData) {
       const sortedEvents = [...events].sort((a, b) =>
         new Date(b.timestamp) - new Date(a.timestamp)
@@ -371,6 +368,14 @@ document.addEventListener("DOMContentLoaded", async () => {
     console.error("STEAM ENGINE ERROR:", error);
   }
 
-  // Load candles independently so historical data remains available
+  // Initial candle load
   await loadRealtimeCandles();
+
+  // Refresh only candle data every 5 minutes
+  setInterval(() => {
+    if (!document.hidden) {
+      loadRealtimeCandles();
+    }
+  }, 5 * 60 * 1000);
+
 });
