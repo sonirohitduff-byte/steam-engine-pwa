@@ -14,15 +14,22 @@ document.addEventListener("DOMContentLoaded", async () => {
   const historyData = document.getElementById("history-data");
 
   try {
-    const response = await fetch("./steam_engine_data.json", {
-      cache: "no-store"
-    });
+    const response = await fetch(
+      "https://steam-engine-api.sonitanuja-28.workers.dev/api/data",
+      {
+        cache: "no-store"
+      }
+    );
 
     if (!response.ok) {
-      throw new Error("Historical JSON file not found");
+      throw new Error("Historical API data not found");
     }
 
     const data = await response.json();
+
+    if (data.success !== true) {
+      throw new Error("Database API returned an unsuccessful response");
+    }
 
     const events = data.historical_events || [];
     const groups = data.probability_groups || [];
