@@ -1,0 +1,122 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #202938;
+}
+
+header {
+  background: #ffffff;
+  padding: 24px 6%;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+header h1 {
+  font-size: 26px;
+  letter-spacing: 2px;
+  color: #172b4d;
+}
+
+header p {
+  margin-top: 7px;
+  color: #778399;
+  font-size: 14px;
+}
+
+main {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px;
+}
+
+.market-card {
+  background: #ffffff;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.04);
+  border: 1px solid #e8edf4;
+}
+
+.market-card h2 {
+  font-size: 18px;
+  color: #66758b;
+}
+
+.market-card h3 {
+  font-size: 38px;
+  margin: 18px 0 8px;
+  color: #172b4d;
+}
+
+#market-status {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 7px 12px;
+  background: #fff4df;
+  color: #a56b00;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+.market-card small {
+  color: #8a94a6;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.card {
+  background: #ffffff;
+  padding: 24px;
+  border-radius: 14px;
+  border: 1px solid #e8edf4;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.card h3 {
+  font-size: 17px;
+  color: #263b5a;
+}
+
+.card p {
+  margin: 12px 0;
+  color: #778399;
+  font-size: 14px;
+}
+
+.card span {
+  color: #a56b00;
+  font-size: 12px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px 10px;
+  color: #929bad;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+
+  header h1 {
+    font-size: 22px;
+  }
+
+  .market-card h3 {
+    font-size: 32px;
+  }
+}
