@@ -46,6 +46,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         probabilityTable.textContent = "No probability data available.";
       } else {
         const table = document.createElement("table");
+
         table.innerHTML = `
           <thead>
             <tr>
@@ -74,20 +75,27 @@ document.addEventListener("DOMContentLoaded", async () => {
             group.directional_n,
             group.up_pct_beta_smoothed,
             group.down_pct_raw,
-            `${group.up_wilson_95_low}% – ${group.up_wilson_95_high}%`,
+            null,
             group.evidence_status
           ];
 
-          cells.forEach((value, index) => {
+          cells[4] = group.up_pct_beta_smoothed == null
+            ? "--"
+            : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`;
+
+          cells[5] = group.down_pct_raw == null
+            ? "--"
+            : `${Number(group.down_pct_raw).toFixed(2)}%`;
+
+          cells[6] =
+            group.up_wilson_95_low == null ||
+            group.up_wilson_95_high == null
+              ? "--"
+              : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`;
+
+          cells.forEach(value => {
             const cell = document.createElement("td");
-
-            if (index === 4 || index === 5) {
-              cell.textContent =
-                value == null ? "--" : `${Number(value).toFixed(1)}%`;
-            } else {
-              cell.textContent = value == null ? "--" : String(value);
-            }
-
+            cell.textContent = value == null ? "--" : String(value);
             row.appendChild(cell);
           });
 
@@ -139,25 +147,14 @@ document.addEventListener("DOMContentLoaded", async () => {
             event.outcome
           ];
 
-          cells.forEach((value, index) => {
-  const cell = document.createElement("td");
+          cells.forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = value == null ? "--" : String(value);
+            row.appendChild(cell);
+          });
 
-  if (index === 4 || index === 5) {
-    cell.textContent =
-      value == null ? "--" : `${Number(value).toFixed(2)}%`;
-  }
-  else if (index === 6) {
-    const range = value == null ? "--" :
-      value.replace(/[\d.]+/g, n => Number(n).toFixed(2));
-
-    cell.textContent = range;
-  }
-  else {
-    cell.textContent = value == null ? "--" : String(value);
-  }
-
-  row.appendChild(cell);
-});
+          tbody.appendChild(row);
+        });
 
         historyData.replaceChildren(table);
       }
