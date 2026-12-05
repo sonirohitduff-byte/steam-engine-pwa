@@ -53,5 +53,14 @@
   </footer>
 
   <script src="app.js"></script>
+  <script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("STEAM ENGINE PWA Ready"))
+      .catch((error) => console.log("PWA Error:", error));
+  });
+}
+</script>
 </body>
 </html>
