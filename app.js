@@ -6,6 +6,9 @@ const ENGINE = {
   status: "LOADING HISTORICAL DATA"
 };
 
+const API_BASE =
+  "https://steam-engine-api.sonitanuja-28.workers.dev";
+
 document.addEventListener("DOMContentLoaded", async () => {
   const status = document.getElementById("market-status");
   const probabilityStatus = document.getElementById("probability-status");
@@ -13,9 +16,128 @@ document.addEventListener("DOMContentLoaded", async () => {
   const probabilityTable = document.getElementById("probability-table");
   const historyData = document.getElementById("history-data");
 
+  // Create a separate section for stored candles
+  const candleSection = document.createElement("section");
+  candleSection.id = "realtime-candle-section";
+
+  candleSection.innerHTML = `
+    <h2>STORED CANDLES - NIFTY 50</h2>
+    <p id="candle-status">Loading candles from database...</p>
+    <div id="candle-data"></div>
+  `;
+
+  if (historyData) {
+    historyData.insertAdjacentElement("afterend", candleSection);
+  } else {
+    document.body.appendChild(candleSection);
+  }
+
+  const candleStatus = document.getElementById("candle-status");
+  const candleData = document.getElementById("candle-data");
+
+  // Load stored candles from D1 Database
+  async function loadRealtimeCandles() {
+    try {
+      const url = new URL(
+        `${API_BASE}/api/realtime-candles`
+      );
+
+      url.searchParams.set("market_index", "NIFTY 50");
+      url.searchParams.set("timeframe", "5 Minute");
+      url.searchParams.set("limit", "100");
+
+      const response = await fetch(url.toString(), {
+        cache: "no-store"
+      });
+
+      if (!response.ok) {
+        throw new Error("Realtime candle API request failed");
+      }
+
+      const data = await response.json();
+
+      if (data.success !== true) {
+        throw new Error("Realtime candle data unavailable");
+      }
+
+      const candles = data.candles || [];
+
+      candleStatus.textContent =
+        `${candles.length} candles loaded | Source: Groww | Database`;
+
+      if (candles.length === 0) {
+        candleData.textContent =
+          "No stored candles available.";
+        return;
+      }
+
+      const table = document.createElement("table");
+
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Date / Time</th>
+            <th>Timeframe</th>
+            <th>Open</th>
+            <th>High</th>
+            <th>Low</th>
+            <th>Close</th>
+            <th>Volume</th>
+            <th>Source</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+
+      const tbody = table.querySelector("tbody");
+
+      candles.forEach(candle => {
+        const row = document.createElement("tr");
+
+        const cells = [
+          candle.candle_time,
+          candle.timeframe,
+          candle.open,
+          candle.high,
+          candle.low,
+          candle.close,
+          candle.volume,
+          candle.source
+        ];
+
+        cells.forEach(value => {
+          const cell = document.createElement("td");
+
+          if (value === null || value === undefined) {
+            cell.textContent = "--";
+          } else {
+            cell.textContent = String(value);
+          }
+
+          row.appendChild(cell);
+        });
+
+        tbody.appendChild(row);
+      });
+
+      candleData.replaceChildren(table);
+
+      console.log("REALTIME CANDLES LOADED:", candles.length);
+
+    } catch (error) {
+      candleStatus.textContent =
+        "Could not load stored candle data.";
+
+      candleData.textContent = error.message;
+
+      console.error("CANDLE DATA ERROR:", error);
+    }
+  }
+
+  // Existing historical and probability data
   try {
     const response = await fetch(
-      "https://steam-engine-api.sonitanuja-28.workers.dev/api/data",
+      `${API_BASE}/api/data`,
       {
         cache: "no-store"
       }
@@ -40,11 +162,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
 
     if (probabilityStatus) {
-      probabilityStatus.textContent = `${groups.length} groups available`;
+      probabilityStatus.textContent =
+        `${groups.length} groups available`;
     }
 
     if (historyStatus) {
-      historyStatus.textContent = `${events.length} historical events`;
+      historyStatus.textContent =
+        `${events.length} historical events`;
     }
 
     // Calculate matched outcomes for each pattern group
@@ -83,7 +207,8 @@ document.addEventListener("DOMContentLoaded", async () => {
     // Probability table
     if (probabilityTable) {
       if (groups.length === 0) {
-        probabilityTable.textContent = "No probability data available.";
+        probabilityTable.textContent =
+          "No probability data available.";
       } else {
         const table = document.createElement("table");
 
@@ -150,7 +275,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           cells.forEach(value => {
             const cell = document.createElement("td");
-            cell.textContent = value == null ? "--" : String(value);
+            cell.textContent =
+              value == null ? "--" : String(value);
             row.appendChild(cell);
           });
 
@@ -170,7 +296,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       const recentEvents = sortedEvents.slice(0, 20);
 
       if (recentEvents.length === 0) {
-        historyData.textContent = "No historical events available.";
+        historyData.textContent =
+          "No historical events available.";
       } else {
         const table = document.createElement("table");
 
@@ -204,7 +331,8 @@ document.addEventListener("DOMContentLoaded", async () => {
 
           cells.forEach(value => {
             const cell = document.createElement("td");
-            cell.textContent = value == null ? "--" : String(value);
+            cell.textContent =
+              value == null ? "--" : String(value);
             row.appendChild(cell);
           });
 
@@ -215,6 +343,8 @@ document.addEventListener("DOMContentLoaded", async () => {
       }
     }
 
+    ENGINE.status = "HISTORICAL DATA LOADED";
+
     console.log("STEAM ENGINE DATA CONNECTION SUCCESSFUL");
     console.log("Historical Events:", events.length);
     console.log("Probability Groups:", groups.length);
@@ -223,11 +353,24 @@ document.addEventListener("DOMContentLoaded", async () => {
     ENGINE.status = "DATA CONNECTION ERROR";
 
     if (status) status.textContent = ENGINE.status;
-    if (probabilityStatus) probabilityStatus.textContent = "Data unavailable";
-    if (historyStatus) historyStatus.textContent = "Data unavailable";
-    if (probabilityTable) probabilityTable.textContent = "Could not load probability data.";
-    if (historyData) historyData.textContent = "Could not load historical records.";
+    if (probabilityStatus) {
+      probabilityStatus.textContent = "Data unavailable";
+    }
+    if (historyStatus) {
+      historyStatus.textContent = "Data unavailable";
+    }
+    if (probabilityTable) {
+      probabilityTable.textContent =
+        "Could not load probability data.";
+    }
+    if (historyData) {
+      historyData.textContent =
+        "Could not load historical records.";
+    }
 
     console.error("STEAM ENGINE ERROR:", error);
   }
+
+  // Load candles independently so historical data remains available
+  await loadRealtimeCandles();
 });
