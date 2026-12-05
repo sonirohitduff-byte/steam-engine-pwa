@@ -40,6 +40,39 @@ document.addEventListener("DOMContentLoaded", async () => {
       historyStatus.textContent = `${events.length} historical events`;
     }
 
+    // Calculate matched outcomes for each pattern group
+    const accuracyMap = new Map();
+
+    events.forEach(event => {
+      const key = [
+        event.timeframe,
+        event.pattern,
+        event.pivot_name
+      ].join("|");
+
+      if (!accuracyMap.has(key)) {
+        accuracyMap.set(key, {
+          matched: 0,
+          total: 0
+        });
+      }
+
+      const result = accuracyMap.get(key);
+      const expected = event.expected_direction;
+      const actual = event.outcome;
+
+      if (
+        (expected === "UP" || expected === "DOWN") &&
+        (actual === "UP" || actual === "DOWN")
+      ) {
+        result.total++;
+
+        if (expected === actual) {
+          result.matched++;
+        }
+      }
+    });
+
     // Probability table
     if (probabilityTable) {
       if (groups.length === 0) {
@@ -57,6 +90,8 @@ document.addEventListener("DOMContentLoaded", async () => {
               <th>UP %</th>
               <th>DOWN %</th>
               <th>95% UP Range</th>
+              <th>Matched</th>
+              <th>Directional Accuracy</th>
               <th>Evidence</th>
             </tr>
           </thead>
@@ -68,30 +103,43 @@ document.addEventListener("DOMContentLoaded", async () => {
         groups.forEach(group => {
           const row = document.createElement("tr");
 
+          const key = [
+            group.timeframe,
+            group.pattern,
+            group.pivot_name
+          ].join("|");
+
+          const result = accuracyMap.get(key) || {
+            matched: 0,
+            total: 0
+          };
+
+          const accuracy =
+            result.total > 0
+              ? (result.matched / result.total) * 100
+              : null;
+
           const cells = [
             group.timeframe,
             group.pattern,
             group.pivot_name,
             group.directional_n,
-            group.up_pct_beta_smoothed,
-            group.down_pct_raw,
-            null,
-            group.evidence_status
-          ];
-
-          cells[4] = group.up_pct_beta_smoothed == null
-            ? "--"
-            : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`;
-
-          cells[5] = group.down_pct_raw == null
-            ? "--"
-            : `${Number(group.down_pct_raw).toFixed(2)}%`;
-
-          cells[6] =
+            group.up_pct_beta_smoothed == null
+              ? "--"
+              : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`,
+            group.down_pct_raw == null
+              ? "--"
+              : `${Number(group.down_pct_raw).toFixed(2)}%`,
             group.up_wilson_95_low == null ||
             group.up_wilson_95_high == null
               ? "--"
-              : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`;
+              : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`,
+            `${result.matched} / ${result.total}`,
+            result.total < 20 || accuracy === null
+              ? "INSUFFICIENT SAMPLE"
+              : `${accuracy.toFixed(2)}%`,
+            group.evidence_status
+          ];
 
           cells.forEach(value => {
             const cell = document.createElement("td");
