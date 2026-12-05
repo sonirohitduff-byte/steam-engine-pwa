@@ -1,0 +1,12 @@
+
+{
+  "name": "STEAM ENGINE",
+  "short_name": "STEAM",
+  "description": "NIFTY 50 Research and Alert System",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fa",
+  "theme_color": "#ffffff",
+  "orientation": "portrait"
+}
