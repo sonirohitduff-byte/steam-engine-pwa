@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "steam-engine-v2";
+const CACHE_NAME = "steam-engine-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -7,6 +7,7 @@ const FILES_TO_CACHE = [
   "./style.css",
   "./app.js",
   "./manifest.json",
+  "./steam_engine_data.json",
   "./icon-192.png",
   "./icon-512.png"
 ];
