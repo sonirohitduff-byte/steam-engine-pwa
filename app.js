@@ -1,381 +1,261 @@
-
 const ENGINE = {
   name: "STEAM ENGINE",
   market: "NIFTY 50",
   timeframes: ["5m", "10m", "15m", "30m"],
-  status: "LOADING HISTORICAL DATA"
+  status: "CONNECTING"
 };
 
-const API_BASE =
-  "https://steam-engine-api.sonitanuja-28.workers.dev";
+const API_BASE = "https://steam-engine-api.sonitanuja-28.workers.dev";
+
+const formatNumber = (value) => {
+  const number = Number(value);
+  return Number.isFinite(number)
+    ? number.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    : "--";
+};
+
+const formatTime = (value) => {
+  if (!value) return "--";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+};
+
+function makeTable(headers, rows) {
+  const table = document.createElement("table");
+  const thead = document.createElement("thead");
+  const headRow = document.createElement("tr");
+  headers.forEach((header) => {
+    const th = document.createElement("th");
+    th.textContent = header;
+    headRow.appendChild(th);
+  });
+  thead.appendChild(headRow);
+  table.appendChild(thead);
+
+  const tbody = document.createElement("tbody");
+  rows.forEach((values) => {
+    const tr = document.createElement("tr");
+    values.forEach((value) => {
+      const td = document.createElement("td");
+      td.textContent = value == null ? "--" : String(value);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  return table;
+}
 
 document.addEventListener("DOMContentLoaded", async () => {
   const status = document.getElementById("market-status");
+  const marketPrice = document.getElementById("market-price");
   const probabilityStatus = document.getElementById("probability-status");
   const historyStatus = document.getElementById("history-status");
   const probabilityTable = document.getElementById("probability-table");
   const historyData = document.getElementById("history-data");
 
+  const scannerStatus = document.getElementById("scanner-status");
+  const telegramStatus = document.getElementById("telegram-status");
+
   const candleSection = document.createElement("section");
   candleSection.id = "realtime-candle-section";
-
+  candleSection.className = "card";
   candleSection.innerHTML = `
     <h2>STORED CANDLES - NIFTY 50</h2>
-    <p id="candle-status">Loading candles from database...</p>
+    <p id="candle-status">Connecting to Worker API...</p>
     <div id="candle-data"></div>
   `;
-
-  if (historyData) {
-    historyData.insertAdjacentElement("afterend", candleSection);
-  } else {
-    document.body.appendChild(candleSection);
-  }
+  if (historyData) historyData.insertAdjacentElement("afterend", candleSection);
+  else document.querySelector("main")?.appendChild(candleSection);
 
   const candleStatus = document.getElementById("candle-status");
   const candleData = document.getElementById("candle-data");
-
   let candleRefreshRunning = false;
 
   async function loadRealtimeCandles() {
     if (candleRefreshRunning) return;
-
     candleRefreshRunning = true;
 
     try {
-      const url = new URL(
-        `${API_BASE}/api/realtime-candles`
-      );
-
+      const url = new URL(`${API_BASE}/api/realtime-candles`);
       url.searchParams.set("market_index", "NIFTY 50");
       url.searchParams.set("timeframe", "5 Minute");
       url.searchParams.set("limit", "100");
 
       const response = await fetch(url.toString(), {
-        cache: "no-store"
+        method: "GET",
+        cache: "no-store",
+        headers: { Accept: "application/json" }
       });
-
-      if (!response.ok) {
-        throw new Error("Realtime candle API request failed");
-      }
+      if (!response.ok) throw new Error(`Realtime API HTTP ${response.status}`);
 
       const data = await response.json();
-
-      if (data.success !== true) {
-        throw new Error("Realtime candle data unavailable");
+      if (data.success !== true || !Array.isArray(data.candles)) {
+        throw new Error(data.error || "Unexpected realtime API response");
       }
 
-      const candles = data.candles || [];
+      const candles = data.candles;
+      const latest = candles.length ? candles[candles.length - 1] : null;
+      ENGINE.status = "LIVE DATA CONNECTED";
 
-      candleStatus.textContent =
-        `${candles.length} candles loaded | Source: Groww | Database | Last refresh: ${new Date().toLocaleTimeString("en-IN")}`;
+      if (status) {
+        status.textContent = candles.length
+          ? `LIVE DATA CONNECTED | ${candles.length} STORED CANDLES`
+          : "API CONNECTED | NO STORED CANDLES";
+      }
+      if (marketPrice) {
+        marketPrice.textContent = latest
+          ? formatNumber(latest.close)
+          : "--";
+      }
+      if (scannerStatus) {
+        scannerStatus.textContent = "Scanner runs through Cloudflare Worker schedule";
+      }
+      if (telegramStatus) {
+        telegramStatus.textContent = "Worker-managed alerts";
+      }
 
-      if (candles.length === 0) {
-        candleData.textContent = "No stored candles available.";
+      if (candleStatus) {
+        candleStatus.textContent = latest
+          ? `${candles.length} candles | Latest stored candle: ${formatTime(latest.candle_time)} | Refreshed: ${new Date().toLocaleTimeString("en-IN")}`
+          : "Worker API connected, but no stored candles were returned.";
+      }
+
+      if (!candles.length) {
+        if (candleData) candleData.textContent = "No stored candles available yet.";
         return;
       }
 
-      const table = document.createElement("table");
-
-      table.innerHTML = `
-        <thead>
-          <tr>
-            <th>Date / Time</th>
-            <th>Timeframe</th>
-            <th>Open</th>
-            <th>High</th>
-            <th>Low</th>
-            <th>Close</th>
-            <th>Volume</th>
-            <th>Source</th>
-          </tr>
-        </thead>
-        <tbody></tbody>
-      `;
-
-      const tbody = table.querySelector("tbody");
-
-      candles.forEach(candle => {
-        const row = document.createElement("tr");
-
-        const cells = [
-          candle.candle_time,
-          candle.timeframe,
-          candle.open,
-          candle.high,
-          candle.low,
-          candle.close,
-          candle.volume,
-          candle.source
-        ];
-
-        cells.forEach(value => {
-          const cell = document.createElement("td");
-          cell.textContent =
-            value == null ? "--" : String(value);
-          row.appendChild(cell);
-        });
-
-        tbody.appendChild(row);
-      });
-
-      candleData.replaceChildren(table);
-
+      const rows = candles.map((candle) => [
+        formatTime(candle.candle_time),
+        candle.timeframe,
+        formatNumber(candle.open),
+        formatNumber(candle.high),
+        formatNumber(candle.low),
+        formatNumber(candle.close),
+        candle.volume,
+        candle.source
+      ]);
+      if (candleData) {
+        candleData.replaceChildren(makeTable(
+          ["Date / Time", "Timeframe", "Open", "High", "Low", "Close", "Volume", "Source"],
+          rows
+        ));
+      }
       console.log("REALTIME CANDLES REFRESHED:", candles.length);
-
     } catch (error) {
-      candleStatus.textContent =
-        "Could not refresh stored candle data.";
-
+      ENGINE.status = "LIVE DATA NOT CONNECTED";
+      if (status) status.textContent = "LIVE DATA NOT CONNECTED | Worker API request failed";
+      if (candleStatus) candleStatus.textContent = `Could not load stored candles: ${error.message}`;
+      if (marketPrice) marketPrice.textContent = "--";
       console.error("CANDLE DATA ERROR:", error);
-
     } finally {
       candleRefreshRunning = false;
     }
   }
 
-  // Load historical and probability data once
-  try {
-    const response = await fetch(
-      `${API_BASE}/api/data`,
-      { cache: "no-store" }
-    );
+  async function loadHistoricalData() {
+    try {
+      const response = await fetch(`${API_BASE}/api/data`, {
+        method: "GET",
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) throw new Error(`Historical API HTTP ${response.status}`);
 
-    if (!response.ok) {
-      throw new Error("Historical API data not found");
-    }
+      const data = await response.json();
+      if (data.success !== true) throw new Error(data.error || "Historical API returned unsuccessful response");
 
-    const data = await response.json();
+      const events = Array.isArray(data.historical_events) ? data.historical_events : [];
+      const groups = Array.isArray(data.probability_groups) ? data.probability_groups : [];
 
-    if (data.success !== true) {
-      throw new Error("Database API returned an unsuccessful response");
-    }
+      if (probabilityStatus) probabilityStatus.textContent = `${groups.length} groups available`;
+      if (historyStatus) historyStatus.textContent = `${events.length} historical events`;
 
-    const events = data.historical_events || [];
-    const groups = data.probability_groups || [];
+      const accuracyMap = new Map();
+      events.forEach((event) => {
+        const key = [event.timeframe, event.pattern, event.pivot_name].join("|");
+        if (!accuracyMap.has(key)) accuracyMap.set(key, { matched: 0, total: 0 });
+        const result = accuracyMap.get(key);
+        const expected = event.expected_direction;
+        const actual = event.outcome;
+        if (["UP", "DOWN"].includes(expected) && ["UP", "DOWN"].includes(actual)) {
+          result.total++;
+          if (expected === actual) result.matched++;
+        }
+      });
 
-    if (status) {
-      status.textContent =
-        `HISTORICAL DATA LOADED | ${events.length} EVENTS | ${groups.length} GROUPS`;
-    }
-
-    if (probabilityStatus) {
-      probabilityStatus.textContent =
-        `${groups.length} groups available`;
-    }
-
-    if (historyStatus) {
-      historyStatus.textContent =
-        `${events.length} historical events`;
-    }
-
-    // Calculate matched outcomes
-    const accuracyMap = new Map();
-
-    events.forEach(event => {
-      const key = [
-        event.timeframe,
-        event.pattern,
-        event.pivot_name
-      ].join("|");
-
-      if (!accuracyMap.has(key)) {
-        accuracyMap.set(key, {
-          matched: 0,
-          total: 0
-        });
-      }
-
-      const result = accuracyMap.get(key);
-      const expected = event.expected_direction;
-      const actual = event.outcome;
-
-      if (
-        (expected === "UP" || expected === "DOWN") &&
-        (actual === "UP" || actual === "DOWN")
-      ) {
-        result.total++;
-
-        if (expected === actual) {
-          result.matched++;
+      if (probabilityTable) {
+        if (!groups.length) {
+          probabilityTable.textContent = "No probability data available.";
+        } else {
+          const rows = groups.map((group) => {
+            const key = [group.timeframe, group.pattern, group.pivot_name].join("|");
+            const result = accuracyMap.get(key) || { matched: 0, total: 0 };
+            const accuracy = result.total > 0 ? (result.matched / result.total) * 100 : null;
+            return [
+              group.timeframe,
+              group.pattern,
+              group.pivot_name,
+              group.directional_n,
+              group.up_pct_beta_smoothed == null ? "--" : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`,
+              group.down_pct_raw == null ? "--" : `${Number(group.down_pct_raw).toFixed(2)}%`,
+              group.up_wilson_95_low == null || group.up_wilson_95_high == null
+                ? "--"
+                : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`,
+              `${result.matched} / ${result.total}`,
+              result.total < 20 || accuracy === null ? "INSUFFICIENT SAMPLE" : `${accuracy.toFixed(2)}%`,
+              group.evidence_status
+            ];
+          });
+          probabilityTable.replaceChildren(makeTable(
+            ["Timeframe", "Pattern", "Pivot", "Samples", "UP %", "DOWN %", "95% UP Range", "Matched", "Directional Accuracy", "Evidence"],
+            rows
+          ));
         }
       }
-    });
 
-    // Probability table
-    if (probabilityTable) {
-      if (groups.length === 0) {
-        probabilityTable.textContent =
-          "No probability data available.";
-      } else {
-        const table = document.createElement("table");
-
-        table.innerHTML = `
-          <thead>
-            <tr>
-              <th>Timeframe</th>
-              <th>Pattern</th>
-              <th>Pivot</th>
-              <th>Samples</th>
-              <th>UP %</th>
-              <th>DOWN %</th>
-              <th>95% UP Range</th>
-              <th>Matched</th>
-              <th>Directional Accuracy</th>
-              <th>Evidence</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        `;
-
-        const tbody = table.querySelector("tbody");
-
-        groups.forEach(group => {
-          const row = document.createElement("tr");
-
-          const key = [
-            group.timeframe,
-            group.pattern,
-            group.pivot_name
-          ].join("|");
-
-          const result = accuracyMap.get(key) || {
-            matched: 0,
-            total: 0
-          };
-
-          const accuracy =
-            result.total > 0
-              ? (result.matched / result.total) * 100
-              : null;
-
-          const cells = [
-            group.timeframe,
-            group.pattern,
-            group.pivot_name,
-            group.directional_n,
-            group.up_pct_beta_smoothed == null
-              ? "--"
-              : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`,
-            group.down_pct_raw == null
-              ? "--"
-              : `${Number(group.down_pct_raw).toFixed(2)}%`,
-            group.up_wilson_95_low == null ||
-            group.up_wilson_95_high == null
-              ? "--"
-              : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`,
-            `${result.matched} / ${result.total}`,
-            result.total < 20 || accuracy === null
-              ? "INSUFFICIENT SAMPLE"
-              : `${accuracy.toFixed(2)}%`,
-            group.evidence_status
-          ];
-
-          cells.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent =
-              value == null ? "--" : String(value);
-            row.appendChild(cell);
-          });
-
-          tbody.appendChild(row);
-        });
-
-        probabilityTable.replaceChildren(table);
-      }
-    }
-
-    // Historical records: latest 20
-    if (historyData) {
-      const sortedEvents = [...events].sort((a, b) =>
-        new Date(b.timestamp) - new Date(a.timestamp)
-      );
-
-      const recentEvents = sortedEvents.slice(0, 20);
-
-      if (recentEvents.length === 0) {
-        historyData.textContent =
-          "No historical events available.";
-      } else {
-        const table = document.createElement("table");
-
-        table.innerHTML = `
-          <thead>
-            <tr>
-              <th>Date / Time</th>
-              <th>Timeframe</th>
-              <th>Pattern</th>
-              <th>Pivot</th>
-              <th>Expected</th>
-              <th>Outcome</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        `;
-
-        const tbody = table.querySelector("tbody");
-
-        recentEvents.forEach(event => {
-          const row = document.createElement("tr");
-
-          const cells = [
-            event.timestamp,
+      if (historyData) {
+        const recentEvents = [...events]
+          .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))
+          .slice(0, 20);
+        if (!recentEvents.length) {
+          historyData.textContent = "No historical events available.";
+        } else {
+          const rows = recentEvents.map((event) => [
+            formatTime(event.timestamp),
             event.timeframe,
             event.pattern,
             event.pivot_name,
             event.expected_direction,
             event.outcome
-          ];
-
-          cells.forEach(value => {
-            const cell = document.createElement("td");
-            cell.textContent =
-              value == null ? "--" : String(value);
-            row.appendChild(cell);
-          });
-
-          tbody.appendChild(row);
-        });
-
-        historyData.replaceChildren(table);
+          ]);
+          historyData.replaceChildren(makeTable(
+            ["Date / Time", "Timeframe", "Pattern", "Pivot", "Expected", "Outcome"],
+            rows
+          ));
+        }
       }
-    }
 
-    ENGINE.status = "HISTORICAL DATA LOADED";
-
-    console.log("STEAM ENGINE DATA CONNECTION SUCCESSFUL");
-    console.log("Historical Events:", events.length);
-    console.log("Probability Groups:", groups.length);
-
-  } catch (error) {
-    ENGINE.status = "DATA CONNECTION ERROR";
-
-    if (status) status.textContent = ENGINE.status;
-    if (probabilityStatus) {
-      probabilityStatus.textContent = "Data unavailable";
+      console.log("STEAM ENGINE HISTORICAL DATA LOADED", {
+        historical_events: events.length,
+        probability_groups: groups.length
+      });
+    } catch (error) {
+      if (probabilityStatus) probabilityStatus.textContent = "Data unavailable";
+      if (historyStatus) historyStatus.textContent = "Data unavailable";
+      if (probabilityTable) probabilityTable.textContent = "Could not load probability data.";
+      if (historyData) historyData.textContent = "Could not load historical records.";
+      console.error("STEAM ENGINE HISTORICAL DATA ERROR:", error);
     }
-    if (historyStatus) {
-      historyStatus.textContent = "Data unavailable";
-    }
-    if (probabilityTable) {
-      probabilityTable.textContent =
-        "Could not load probability data.";
-    }
-    if (historyData) {
-      historyData.textContent =
-        "Could not load historical records.";
-    }
-
-    console.error("STEAM ENGINE ERROR:", error);
   }
 
-  // Initial candle load
-  await loadRealtimeCandles();
+  await Promise.all([loadHistoricalData(), loadRealtimeCandles()]);
 
-  // Refresh only candle data every 5 minutes
+  // Dashboard refreshes stored candles every 60 seconds; scanner schedule is unchanged.
   setInterval(() => {
-    if (!document.hidden) {
-      loadRealtimeCandles();
-    }
-  }, 5 * 60 * 1000);
-
+    if (!document.hidden) loadRealtimeCandles();
+  }, 60 * 1000);
 });
