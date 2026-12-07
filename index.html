@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -13,56 +12,49 @@
 <body>
   <header>
     <h1>STEAM ENGINE</h1>
-    <p>NIFTY 50 Research & Alert System</p>
+    <p>NIFTY 50 Research &amp; Alert System</p>
   </header>
 
   <main>
     <section class="market-card">
       <h2>NIFTY 50</h2>
-      <p id="market-status">DATA NOT CONNECTED</p>
+      <p id="market-status">CONNECTING TO LIVE DATA...</p>
       <h3 id="market-price">--</h3>
-      <small>Live market data not connected</small>
+      <small>Latest stored 5-minute candle close (not a live tick price)</small>
     </section>
 
     <section class="dashboard">
       <div class="card">
         <h3>Scanner</h3>
         <p>5 / 10 / 15 / 30 Min</p>
-        <span>Waiting for live data</span>
+        <span id="scanner-status">Managed by Cloudflare Worker schedule</span>
       </div>
-
       <div class="card">
         <h3>Probability</h3>
         <p>Historical Pattern Statistics</p>
         <span id="probability-status">Loading data...</span>
       </div>
-
       <div class="card">
         <h3>History</h3>
         <p>Previous Signals</p>
         <span id="history-status">Loading data...</span>
       </div>
-
       <div class="card">
         <h3>Telegram</h3>
         <p>Alert Connection</p>
-        <span>OFFLINE</span>
+        <span id="telegram-status">Alerts managed by Worker</span>
       </div>
     </section>
 
     <section class="card">
       <h2>Probability Analysis</h2>
       <p>Historical NIFTY 50 Pattern Statistics</p>
-      <div id="probability-table">
-        Loading probability data...
-      </div>
+      <div id="probability-table">Loading probability data...</div>
     </section>
 
     <section class="card">
       <h2>Historical Signal Records</h2>
-      <div id="history-data">
-        Loading historical events...
-      </div>
+      <div id="history-data">Loading historical events...</div>
     </section>
   </main>
 
@@ -71,7 +63,6 @@
   </footer>
 
   <script src="app.js"></script>
-
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
