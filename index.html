@@ -8,6 +8,37 @@
   <title>STEAM ENGINE</title>
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="style.css">
+  <style>
+    /* DIS section styles are scoped so the existing dashboard CSS stays untouched. */
+    .dis-section { margin: 22px 0; }
+    .dis-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .dis-subtitle,.dis-muted { color:#64748b; font-size:.9rem; }
+    .dis-refresh { border:1px solid #cbd5e1; border-radius:8px; background:#fff; padding:8px 12px; cursor:pointer; }
+    .dis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+    .dis-card { border:1px solid #e2e8f0; border-radius:12px; padding:16px; background:#fff; min-width:0; }
+    .dis-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .dis-index { font-weight:700; font-size:1.05rem; }
+    .dis-pill { border-radius:999px; padding:4px 9px; font-size:.75rem; font-weight:700; background:#f1f5f9; color:#475569; }
+    .dis-pill.bullish { background:#dcfce7; color:#166534; }
+    .dis-pill.bearish { background:#fee2e2; color:#991b1b; }
+    .dis-score-row { display:flex; align-items:baseline; gap:8px; margin:12px 0 4px; }
+    .dis-score { font-size:2rem; font-weight:800; line-height:1.1; }
+    .dis-score-label { color:#64748b; font-size:.85rem; }
+    .dis-meter { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:10px 0 14px; }
+    .dis-meter-fill { height:100%; width:0; background:#64748b; border-radius:99px; }
+    .dis-meter-fill.bullish { background:#16a34a; }
+    .dis-meter-fill.bearish { background:#dc2626; }
+    .dis-timeframes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .dis-tf { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:9px; }
+    .dis-tf strong { display:block; font-size:.82rem; }
+    .dis-tf span { color:#475569; font-size:.78rem; }
+    .dis-details { margin-top:12px; font-size:.82rem; color:#475569; }
+    .dis-details summary { cursor:pointer; font-weight:600; }
+    .dis-details ul { padding-left:18px; }
+    .dis-state { border:1px dashed #cbd5e1; border-radius:10px; padding:16px; color:#64748b; margin-top:12px; }
+    .dis-footnote { margin-top:12px; color:#64748b; font-size:.78rem; }
+    .dis-error { color:#b91c1c; }
+  </style>
 </head>
 <body>
   <header>
@@ -46,6 +77,20 @@
       </div>
     </section>
 
+    <!-- New Directional Intelligence section -->
+    <section class="card dis-section" id="directional-intelligence">
+      <div class="dis-heading">
+        <div>
+          <h2>Directional Intelligence (DIS)</h2>
+          <p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p>
+        </div>
+        <button class="dis-refresh" id="dis-refresh" type="button">Refresh</button>
+      </div>
+      <p id="dis-status" class="dis-muted" aria-live="polite">Loading directional signals...</p>
+      <div id="dis-cards" class="dis-grid"></div>
+      <p class="dis-footnote">Score is a rule-based confluence score, not a probability or a guaranteed prediction. Data refreshes automatically every 60 seconds.</p>
+    </section>
+
     <section class="card">
       <h2>Probability Analysis</h2>
       <p>Historical NIFTY 50 Pattern Statistics</p>
@@ -64,6 +109,87 @@
 
   <script src="app.js"></script>
   <script>
+    (() => {
+      const endpoint = "/api/directional-intelligence";
+      const cards = document.getElementById("dis-cards");
+      const status = document.getElementById("dis-status");
+      const refreshButton = document.getElementById("dis-refresh");
+
+      const safe = (value) => String(value ?? "--").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+
+      const formatTime = (value) => {
+        if (!value) return "Time unavailable";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? safe(value) : parsed.toLocaleString("en-IN", { timeZone:"Asia/Kolkata" });
+      };
+
+      function renderSignal(signal) {
+        const metrics = signal.metrics || {};
+        const score = Number(signal.score ?? metrics.score ?? 0);
+        const direction = String(signal.direction || metrics.direction || "UNKNOWN").toUpperCase();
+        const confidence = String(signal.confidence || metrics.confidence || "--").toUpperCase();
+        const directionClass = direction === "UP" || direction === "BULLISH" ? "bullish" : direction === "DOWN" || direction === "BEARISH" ? "bearish" : "";
+        const directionLabel = direction === "UP" ? "BULLISH" : direction === "DOWN" ? "BEARISH" : direction;
+        const timeframes = metrics.timeframes || {};
+        const timeframeNames = ["5 Minute", "10 Minute", "15 Minute", "30 Minute"];
+        const timeframeHtml = timeframeNames.map(name => {
+          const item = timeframes[name];
+          if (!item) return `<div class="dis-tf"><strong>${safe(name)}</strong><span>Waiting for candles</span></div>`;
+          const points = Number(item.directionalPoints ?? 0);
+          const tfDirection = points > 0 ? "Bullish" : points < 0 ? "Bearish" : "Neutral";
+          return `<div class="dis-tf"><strong>${safe(name)}</strong><span>${tfDirection} · ${safe(points.toFixed(2))} pts</span></div>`;
+        }).join("");
+        const reasons = [...new Set(Object.values(timeframes).flatMap(item => Array.isArray(item.reasons) ? item.reasons : []))];
+        const reasonHtml = reasons.length
+          ? `<details class="dis-details"><summary>Analysis factors</summary><ul>${reasons.map(reason => `<li>${safe(reason)}</li>`).join("")}</ul></details>`
+          : "";
+        const agreement = metrics.crossIndexAgreement ? "NIFTY-SENSEX agreement" : metrics.crossIndexConflict ? "NIFTY-SENSEX conflict" : "No cross-index confirmation";
+        return `<article class="dis-card">
+          <div class="dis-card-top"><span class="dis-index">${safe(signal.market_index || "Market index")}</span><span class="dis-pill ${directionClass}">${safe(confidence)}</span></div>
+          <div class="dis-score-row"><span class="dis-score">${safe(score.toFixed(1))}</span><span class="dis-score-label">/ 100 · ${safe(directionLabel)}</span></div>
+          <div class="dis-meter"><div class="dis-meter-fill ${directionClass}" style="width:${Math.max(0, Math.min(100, score))}%"></div></div>
+          <div class="dis-timeframes">${timeframeHtml}</div>
+          <p class="dis-details">${safe(agreement)}</p>
+          ${reasonHtml}
+          <p class="dis-muted">Signal time: ${formatTime(signal.signal_time)}</p>
+        </article>`;
+      }
+
+      async function loadDirectionalSignals() {
+        status.textContent = "Checking Directional Intelligence...";
+        status.classList.remove("dis-error");
+        try {
+          const response = await fetch(endpoint, { cache:"no-store" });
+          if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data.success) throw new Error(data.error || "API request failed");
+          const signals = Array.isArray(data.signals) ? data.signals : [];
+          if (!signals.length) {
+            cards.innerHTML = `<div class="dis-state">No directional signals are available yet. DIS needs sufficient stored candles across at least 3 timeframes for an index. This is not a Telegram delivery status.</div>`;
+            status.textContent = `API connected · ${formatTime(new Date().toISOString())}`;
+            return;
+          }
+          const latestByIndex = new Map();
+          for (const signal of signals) {
+            const key = signal.market_index || "Unknown";
+            if (!latestByIndex.has(key)) latestByIndex.set(key, signal);
+          }
+          cards.innerHTML = [...latestByIndex.values()].map(renderSignal).join("");
+          status.textContent = `API connected · ${latestByIndex.size} market signal(s) · Updated ${formatTime(new Date().toISOString())}`;
+        } catch (error) {
+          cards.innerHTML = `<div class="dis-state dis-error">Could not load DIS data: ${safe(error.message)}. Check the Worker API and browser console.</div>`;
+          status.textContent = "Directional Intelligence API unavailable";
+          status.classList.add("dis-error");
+        }
+      }
+
+      refreshButton.addEventListener("click", loadDirectionalSignals);
+      loadDirectionalSignals();
+      window.setInterval(loadDirectionalSignals, 60000);
+    })();
+
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js")
