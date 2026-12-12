@@ -39,23 +39,26 @@
     .dis-footnote { margin-top:12px; color:#64748b; font-size:.78rem; }
     .dis-error { color:#b91c1c; }
 
-    /* Compact positive/negative Key Market Indicators */
-    .kmi-section{margin:22px 0}
-    .kmi-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-    .kmi-subtitle,.kmi-muted{color:#64748b;font-size:.9rem}
-    .kmi-refresh{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
+    /* KMI expandable indicator details */
+    .kmi-section{margin:22px 0}.kmi-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .kmi-subtitle,.kmi-muted{color:#64748b;font-size:.9rem}.kmi-refresh{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
     .kmi-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
-    .kmi-index-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}
-    .kmi-index-card h3{margin:0 0 12px}
+    .kmi-index-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}.kmi-index-card h3{margin:0 0 12px}
     .kmi-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-    .kmi-signal{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:9px;padding:13px;background:#f1f5f9;color:#475569}
-    .kmi-signal strong{font-size:.82rem}
-    .kmi-signal.positive{background:#dcfce7;color:#166534}
-    .kmi-signal.negative{background:#fee2e2;color:#991b1b}
-    .kmi-signal.waiting{background:#f1f5f9;color:#64748b}
-    .kmi-state{padding:12px;color:#64748b}
-    .kmi-error{color:#b91c1c}
-    @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal{padding:10px}}
+    .kmi-expand{border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;min-width:0}
+    .kmi-expand summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;font-weight:700}
+    .kmi-expand summary::-webkit-details-marker{display:none}.kmi-expand summary:after{content:"＋";color:#64748b}
+    .kmi-expand[open] summary:after{content:"−"}.kmi-expand.positive summary{background:#dcfce7;color:#166534}
+    .kmi-expand.negative summary{background:#fee2e2;color:#991b1b}.kmi-expand.waiting summary{background:#f1f5f9;color:#64748b}
+    .kmi-detail-body{padding:10px;border-top:1px solid #e2e8f0}.kmi-score{font-size:1.35rem;font-weight:800;margin:3px 0}
+    .kmi-indicators{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
+    .kmi-indicator{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:9px;min-width:0}
+    .kmi-indicator strong{display:flex;justify-content:space-between;gap:8px;font-size:.8rem}
+    .kmi-indicator span{display:block;color:#475569;font-size:.78rem;overflow-wrap:anywhere;margin-top:4px}
+    .kmi-tag{display:inline-block;border-radius:999px;padding:3px 7px;background:#f1f5f9;color:#475569;font-size:.68rem;font-weight:700}
+    .kmi-tag.positive{background:#dcfce7;color:#166534}.kmi-tag.negative{background:#fee2e2;color:#991b1b}
+    .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
+    @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal-grid{grid-template-columns:1fr}}
     .additional-info { margin:22px 0; }
     .additional-info > summary { cursor:pointer; font-weight:700; font-size:1.02rem; }
     .additional-note { color:#64748b; font-size:.82rem; margin:10px 0 14px; }
@@ -242,50 +245,49 @@
   <script>
     (() => {
       const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/key-market-indicators";
-      const cards = document.getElementById("kmi-cards");
-      const status = document.getElementById("kmi-status");
-      const refreshButton = document.getElementById("kmi-refresh");
-      if (!cards || !status || !refreshButton) return;
-      const safe = value => String(value ?? "--").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-      function renderTimeframe(label, item) {
-        if (!item || item.status !== "READY" || !Number.isFinite(Number(item.weighted_score))) {
-          return `<div class="kmi-signal waiting"><span>${label}</span><strong>WAITING</strong></div>`;
-        }
-        const positive = Number(item.weighted_score) >= 50;
-        return `<div class="kmi-signal ${positive ? "positive" : "negative"}"><span>${label}</span><strong>${positive ? "POSITIVE" : "NEGATIVE"}</strong></div>`;
+      const cards=document.getElementById("kmi-cards"), status=document.getElementById("kmi-status"), refreshButton=document.getElementById("kmi-refresh");
+      if(!cards||!status||!refreshButton)return;
+      const safe=v=>String(v??"--").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const number=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toFixed(d):"--";
+      const formatTime=v=>{if(!v)return "Time unavailable";const d=new Date(v);return Number.isNaN(d.getTime())?safe(v):d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});};
+      const tagClass=(state,direction)=>{const v=String(direction||state||"").toUpperCase();if(["POSITIVE","BULLISH","UP","STRONG_TREND"].includes(v))return "positive";if(["NEGATIVE","BEARISH","DOWN"].includes(v))return "negative";return "";};
+      function indicator(label,detail,item,direction){
+        const state=item?.status||"UNKNOWN";
+        return `<div class="kmi-indicator"><strong>${safe(label)} <span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span></strong><span>${safe(detail)}</span><span>Weight points: ${safe(item?.points??"--")} / ${safe(item?.max_points??"--")}</span></div>`;
       }
-      function renderIndex(name, frames) {
-        return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;
+      function renderTimeframe(label,item){
+        if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
+        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},vwap=x.vwap||{},atr=x.atr||{};
+        const positive=Number(item.weighted_score)>=50,overall=positive?"POSITIVE":"NEGATIVE";
+        const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
+        const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
+        const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
+        const vwapText=vwap.status==="DATA_UNAVAILABLE"?(vwap.message||"Meaningful volume unavailable"):(vwap.value!=null?`VWAP ${number(vwap.value)}`:"Value unavailable");
+        const atrText=atr.value!=null?`ATR14 ${number(atr.value)} · ATR% ${number(atr.atr_pct,4)}%`:"Value unavailable";
+        return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><b>${overall}</b></summary><div class="kmi-detail-body">
+          <div class="kmi-score">${number(item.weighted_score,1)} / 100</div>
+          <div class="kmi-muted">Directional points ${safe(item.directional_points??"--")} / ${safe(item.available_directional_max_points??"--")}</div>
+          <div class="kmi-indicators">
+            ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
+            ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("VWAP · 10",vwapText,vwap,vwap.direction)}
+            ${indicator("ATR · 15 · Volatility only",atrText,atr,"VOLATILITY")}
+          </div><p class="kmi-muted">Candle: ${formatTime(item.candle_time)} · Volume: ${safe(item.volume_quality||"--")}</p>
+        </div></details>`;
       }
-      async function load() {
-        status.textContent = "Loading...";
-        status.classList.remove("kmi-error");
-        try {
-          const response = await fetch(endpoint,{cache:"no-store"});
-          if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
-          const data = await response.json();
-          if (!data.success) throw new Error(data.error || "API request failed");
-          const indices = data.indices || {};
-          // Normalize API keys so aliases/case/extra spaces cannot hide SENSEX.
-          const normalized = Object.fromEntries(Object.entries(indices).map(([key,value]) => [String(key).trim().toUpperCase(),value]));
-          const nifty = normalized["NIFTY 50"] || normalized["NIFTY"] || normalized["NIFTY50"];
-          const sensex = normalized["SENSEX"] || normalized["BSE SENSEX"] || normalized["S&P BSE SENSEX"];
-          // Always render both requested indices; missing API data is shown as WAITING, not omitted.
-          cards.innerHTML = [
-            renderIndex("NIFTY 50", nifty || {}),
-            renderIndex("SENSEX", sensex || {})
-          ].join("");
-          const available = [nifty,sensex].filter(Boolean).length;
-          status.textContent = `API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
-        } catch (error) {
-          cards.innerHTML = `<div class="kmi-state kmi-error">DATA UNAVAILABLE</div>`;
-          status.textContent = "Key Market Indicators API unavailable";
-          status.classList.add("kmi-error");
-        }
+      function renderIndex(name,frames){return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;}
+      async function load(){
+        status.textContent="Loading...";status.classList.remove("kmi-error");
+        try{
+          const response=await fetch(endpoint,{cache:"no-store"});if(!response.ok)throw new Error(`API returned HTTP ${response.status}`);
+          const data=await response.json();if(!data.success)throw new Error(data.error||"API request failed");
+          const indices=data.indices||{},normalized=Object.fromEntries(Object.entries(indices).map(([k,v])=>[String(k).trim().toUpperCase(),v]));
+          const nifty=normalized["NIFTY 50"]||normalized["NIFTY"]||normalized["NIFTY50"],sensex=normalized["SENSEX"]||normalized["BSE SENSEX"]||normalized["S&P BSE SENSEX"];
+          cards.innerHTML=[renderIndex("NIFTY 50",nifty||{}),renderIndex("SENSEX",sensex||{})].join("");
+          const available=[nifty,sensex].filter(Boolean).length;
+          status.textContent=`API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
+        }catch(error){cards.innerHTML=`<div class="kmi-state kmi-error">DATA UNAVAILABLE: ${safe(error.message)}</div>`;status.textContent="Key Market Indicators API unavailable";status.classList.add("kmi-error");}
       }
-      refreshButton.addEventListener("click",load);
-      load();
-      window.setInterval(load,60000);
+      refreshButton.addEventListener("click",load);load();window.setInterval(load,60000);
     })();
   </script>
 
