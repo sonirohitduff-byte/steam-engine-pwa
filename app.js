@@ -55,105 +55,134 @@ document.addEventListener("DOMContentLoaded", async () => {
   const historyStatus = document.getElementById("history-status");
   const probabilityTable = document.getElementById("probability-table");
   const historyData = document.getElementById("history-data");
-
   const scannerStatus = document.getElementById("scanner-status");
   const telegramStatus = document.getElementById("telegram-status");
 
+  // Keep the existing stored-candle table inside Additional Information.
   const candleSection = document.createElement("section");
   candleSection.id = "realtime-candle-section";
   candleSection.className = "card";
   candleSection.innerHTML = `
-    <h2>STORED CANDLES - NIFTY 50</h2>
+    <h3>STORED CANDLES - NIFTY 50 &amp; SENSEX</h3>
     <p id="candle-status">Connecting to Worker API...</p>
     <div id="candle-data"></div>
   `;
   if (historyData) historyData.insertAdjacentElement("afterend", candleSection);
-  else document.querySelector("main")?.appendChild(candleSection);
+  else document.querySelector("#additional-information")?.appendChild(candleSection);
 
   const candleStatus = document.getElementById("candle-status");
   const candleData = document.getElementById("candle-data");
   let candleRefreshRunning = false;
+  const INDEXES = [
+    { key: "nifty", name: "NIFTY 50", chart: "nifty-chart", price: "nifty-price", state: "nifty-status", time: "nifty-chart-time" },
+    { key: "sensex", name: "SENSEX", chart: "sensex-chart", price: "sensex-price", state: "sensex-status", time: "sensex-chart-time" }
+  ];
+
+  function drawCandlestickChart(canvas, candles) {
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const width = Math.max(280, Math.floor(rect.width || canvas.parentElement?.clientWidth || 280));
+    const height = Math.max(180, Math.floor(rect.height || 220));
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, width, height);
+
+    if (!candles.length) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "12px sans-serif";
+      ctx.fillText("No stored candles available", 12, 24);
+      return;
+    }
+
+    const pad = { top: 12, right: 12, bottom: 22, left: 12 };
+    const plotW = width - pad.left - pad.right;
+    const plotH = height - pad.top - pad.bottom;
+    const values = candles.flatMap(c => [Number(c.high), Number(c.low)]).filter(Number.isFinite);
+    if (!values.length) return;
+    let min = Math.min(...values), max = Math.max(...values);
+    if (max === min) { const spread = Math.max(Math.abs(max) * 0.001, 1); min -= spread; max += spread; }
+    const y = value => pad.top + ((max - value) / (max - min)) * plotH;
+    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    for (let i = 0; i <= 3; i++) {
+      const gy = pad.top + (plotH * i / 3);
+      ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(width - pad.right, gy); ctx.stroke();
+    }
+    const slot = plotW / candles.length;
+    const bodyW = Math.max(2, Math.min(12, slot * 0.58));
+    candles.forEach((c, i) => {
+      const open = Number(c.open), close = Number(c.close), high = Number(c.high), low = Number(c.low);
+      if (![open, close, high, low].every(Number.isFinite)) return;
+      const x = pad.left + slot * (i + 0.5);
+      const rising = close >= open;
+      const color = rising ? "#16a34a" : "#dc2626";
+      ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(x, y(high)); ctx.lineTo(x, y(low)); ctx.stroke();
+      const top = Math.min(y(open), y(close));
+      const bodyH = Math.max(1.5, Math.abs(y(open) - y(close)));
+      ctx.fillRect(x - bodyW / 2, top, bodyW, bodyH);
+    });
+    ctx.fillStyle = "#64748b"; ctx.font = "10px sans-serif";
+    ctx.fillText(formatNumber(max), pad.left, height - 6);
+    ctx.textAlign = "right"; ctx.fillText(formatNumber(min), width - pad.right, height - 6);
+  }
+
+  async function fetchIndexCandles(index) {
+    const url = new URL(`${API_BASE}/api/realtime-candles`);
+    url.searchParams.set("market_index", index.name);
+    url.searchParams.set("timeframe", "5 Minute");
+    url.searchParams.set("limit", "100");
+    const response = await fetch(url.toString(), { method: "GET", cache: "no-store", headers: { Accept: "application/json" } });
+    if (!response.ok) throw new Error(`${index.name}: HTTP ${response.status}`);
+    const data = await response.json();
+    if (data.success !== true || !Array.isArray(data.candles)) throw new Error(data.error || `${index.name}: invalid API response`);
+    return data.candles;
+  }
 
   async function loadRealtimeCandles() {
     if (candleRefreshRunning) return;
     candleRefreshRunning = true;
-
     try {
-      const url = new URL(`${API_BASE}/api/realtime-candles`);
-      url.searchParams.set("market_index", "NIFTY 50");
-      url.searchParams.set("timeframe", "5 Minute");
-      url.searchParams.set("limit", "100");
-
-      const response = await fetch(url.toString(), {
-        method: "GET",
-        cache: "no-store",
-        headers: { Accept: "application/json" }
+      const results = await Promise.all(INDEXES.map(async index => {
+        try { return { index, candles: await fetchIndexCandles(index), error: null }; }
+        catch (error) { return { index, candles: [], error }; }
+      }));
+      let totalCandles = 0;
+      const tableRows = [];
+      results.forEach(({ index, candles, error }) => {
+        const priceEl = document.getElementById(index.price);
+        const stateEl = document.getElementById(index.state);
+        const timeEl = document.getElementById(index.time);
+        const canvas = document.getElementById(index.chart);
+        const latest = candles.length ? candles[candles.length - 1] : null;
+        totalCandles += candles.length;
+        if (stateEl) stateEl.textContent = error ? "API ERROR" : (candles.length ? `${candles.length} candles` : "API connected · No candles");
+        if (priceEl) priceEl.textContent = latest ? formatNumber(latest.close) : "--";
+        if (timeEl) timeEl.textContent = error
+          ? `Could not load candles: ${error.message}`
+          : latest ? `Latest stored candle: ${formatTime(latest.candle_time)} · Not a live tick price` : "Waiting for stored candles...";
+        drawCandlestickChart(canvas, candles);
+        candles.forEach(c => tableRows.push([index.name, formatTime(c.candle_time), c.timeframe, formatNumber(c.open), formatNumber(c.high), formatNumber(c.low), formatNumber(c.close), c.volume, c.source]));
       });
-      if (!response.ok) throw new Error(`Realtime API HTTP ${response.status}`);
 
-      const data = await response.json();
-      if (data.success !== true || !Array.isArray(data.candles)) {
-        throw new Error(data.error || "Unexpected realtime API response");
-      }
-
-      const candles = data.candles;
-      const latest = candles.length ? candles[candles.length - 1] : null;
-      ENGINE.status = "LIVE DATA CONNECTED";
-
-      if (status) {
-        status.textContent = candles.length
-          ? `LIVE DATA CONNECTED | ${candles.length} STORED CANDLES`
-          : "API CONNECTED | NO STORED CANDLES";
-      }
-      if (marketPrice) {
-        marketPrice.textContent = latest
-          ? formatNumber(latest.close)
-          : "--";
-      }
-      if (scannerStatus) {
-        scannerStatus.textContent = "Scanner runs through Cloudflare Worker schedule";
-      }
-      if (telegramStatus) {
-        telegramStatus.textContent = "Worker-managed alerts";
-      }
-
-      if (candleStatus) {
-        candleStatus.textContent = latest
-          ? `${candles.length} candles | Latest stored candle: ${formatTime(latest.candle_time)} | Refreshed: ${new Date().toLocaleTimeString("en-IN")}`
-          : "Worker API connected, but no stored candles were returned.";
-      }
-
-      if (!candles.length) {
-        if (candleData) candleData.textContent = "No stored candles available yet.";
-        return;
-      }
-
-      const rows = candles.map((candle) => [
-        formatTime(candle.candle_time),
-        candle.timeframe,
-        formatNumber(candle.open),
-        formatNumber(candle.high),
-        formatNumber(candle.low),
-        formatNumber(candle.close),
-        candle.volume,
-        candle.source
-      ]);
-      if (candleData) {
-        candleData.replaceChildren(makeTable(
-          ["Date / Time", "Timeframe", "Open", "High", "Low", "Close", "Volume", "Source"],
-          rows
-        ));
-      }
-      console.log("REALTIME CANDLES REFRESHED:", candles.length);
+      ENGINE.status = results.some(r => r.error) ? "PARTIAL DATA" : "API CONNECTED";
+      if (status) status.textContent = `API CONNECTED | ${totalCandles} STORED CANDLES`;
+      const niftyLatest = results.find(r => r.index.key === "nifty")?.candles.at(-1);
+      if (marketPrice && niftyLatest) marketPrice.textContent = formatNumber(niftyLatest.close);
+      if (scannerStatus) scannerStatus.textContent = "Scanner runs through Cloudflare Worker schedule";
+      if (telegramStatus) telegramStatus.textContent = "Worker-managed alerts";
+      if (candleStatus) candleStatus.textContent = `NIFTY 50: ${results[0].candles.length} · SENSEX: ${results[1].candles.length} stored 5-minute candles · Refreshed ${new Date().toLocaleTimeString("en-IN")}`;
+      if (candleData) candleData.replaceChildren(makeTable(["Index", "Date / Time", "Timeframe", "Open", "High", "Low", "Close", "Volume", "Source"], tableRows));
+      console.log("REALTIME CANDLES REFRESHED", results.map(r => ({ index: r.index.name, count: r.candles.length, error: r.error?.message || null })));
     } catch (error) {
       ENGINE.status = "LIVE DATA NOT CONNECTED";
       if (status) status.textContent = "LIVE DATA NOT CONNECTED | Worker API request failed";
       if (candleStatus) candleStatus.textContent = `Could not load stored candles: ${error.message}`;
-      if (marketPrice) marketPrice.textContent = "--";
       console.error("CANDLE DATA ERROR:", error);
-    } finally {
-      candleRefreshRunning = false;
-    }
+    } finally { candleRefreshRunning = false; }
   }
 
   async function loadHistoricalData() {
@@ -258,4 +287,5 @@ document.addEventListener("DOMContentLoaded", async () => {
   setInterval(() => {
     if (!document.hidden) loadRealtimeCandles();
   }, 60 * 1000);
+  window.addEventListener("resize", () => { if (!document.hidden) loadRealtimeCandles(); });
 });
