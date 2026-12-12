@@ -64,6 +64,14 @@
     .kmi-state { border:1px dashed #cbd5e1; border-radius:10px; padding:15px; color:#64748b; margin-top:12px; }
     .kmi-error { color:#b91c1c; }
     .kmi-footnote { color:#64748b; font-size:.78rem; margin-top:12px; }
+    .additional-info { margin:22px 0; }
+    .additional-info > summary { cursor:pointer; font-weight:700; font-size:1.02rem; }
+    .additional-note { color:#64748b; font-size:.82rem; margin:10px 0 14px; }
+    .additional-info .dashboard { margin:12px 0 18px; }
+    #probability-table, #history-data, #candle-data { overflow-x:auto; }
+    #probability-table table, #history-data table, #candle-data table { width:100%; border-collapse:collapse; }
+    #probability-table th, #probability-table td, #history-data th, #history-data td, #candle-data th, #candle-data td { padding:8px; border-bottom:1px solid #e2e8f0; white-space:nowrap; text-align:left; }
+
   </style>
 </head>
 <body>
@@ -80,30 +88,7 @@
       <small>Latest stored 5-minute candle close (not a live tick price)</small>
     </section>
 
-    <section class="dashboard">
-      <div class="card">
-        <h3>Scanner</h3>
-        <p>5 / 10 / 15 / 30 Min</p>
-        <span id="scanner-status">Managed by Cloudflare Worker schedule</span>
-      </div>
-      <div class="card">
-        <h3>Probability</h3>
-        <p>Historical Pattern Statistics</p>
-        <span id="probability-status">Loading data...</span>
-      </div>
-      <div class="card">
-        <h3>History</h3>
-        <p>Previous Signals</p>
-        <span id="history-status">Loading data...</span>
-      </div>
-      <div class="card">
-        <h3>Telegram</h3>
-        <p>Alert Connection</p>
-        <span id="telegram-status">Alerts managed by Worker</span>
-      </div>
-    </section>
-
-    <!-- New Directional Intelligence section -->
+<!-- New Directional Intelligence section -->
     <section class="card dis-section" id="directional-intelligence">
       <div class="dis-heading">
         <div>
@@ -132,17 +117,45 @@
       <p class="kmi-footnote">Score is a weighted research score, not probability. EMA 29 · RSI 23 · ADX 23 · VWAP 10 · ATR 15. ATR is volatility context only. VWAP is shown as unavailable when meaningful volume is missing. Data refreshes every 60 seconds.</p>
     </section>
 
+    <details class="additional-info card" id="additional-information">
+      <summary>Additional Information · Scanner · Probability Summary · History · Telegram</summary>
+      <p class="additional-note">Operational status, historical records and stored candle data.</p>
+    <section class="dashboard">
+      <div class="card">
+        <h3>Scanner</h3>
+        <p>5 / 10 / 15 / 30 Min</p>
+        <span id="scanner-status">Managed by Cloudflare Worker schedule</span>
+      </div>
+      <div class="card">
+        <h3>Probability</h3>
+        <p>Historical Pattern Statistics</p>
+        <span id="probability-status">Loading data...</span>
+      </div>
+      <div class="card">
+        <h3>History</h3>
+        <p>Previous Signals</p>
+        <span id="history-status">Loading data...</span>
+      </div>
+      <div class="card">
+        <h3>Telegram</h3>
+        <p>Alert Connection</p>
+        <span id="telegram-status">Alerts managed by Worker</span>
+      </div>
+    </section>
+
+        <section class="card">
+      <h2>Historical Signal Records</h2>
+      <div id="history-data">Loading historical events...</div>
+    </section>
+      </details>
+
     <section class="card">
       <h2>Probability Analysis</h2>
       <p>Historical NIFTY 50 Pattern Statistics</p>
       <div id="probability-table">Loading probability data...</div>
     </section>
 
-    <section class="card">
-      <h2>Historical Signal Records</h2>
-      <div id="history-data">Loading historical events...</div>
-    </section>
-  </main>
+</main>
 
   <footer>
     <p>STEAM ENGINE | Research Only | No Auto Orders</p>
