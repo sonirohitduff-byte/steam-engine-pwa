@@ -266,9 +266,17 @@
           const data = await response.json();
           if (!data.success) throw new Error(data.error || "API request failed");
           const indices = data.indices || {};
-          const names = ["NIFTY 50","SENSEX"].filter(name => indices[name]);
-          cards.innerHTML = names.length ? names.map(name => renderIndex(name,indices[name])).join("") : `<div class="kmi-state">WAITING FOR DATA</div>`;
-          status.textContent = `API connected · ${names.length} index(es) · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
+          // Normalize API keys so aliases/case/extra spaces cannot hide SENSEX.
+          const normalized = Object.fromEntries(Object.entries(indices).map(([key,value]) => [String(key).trim().toUpperCase(),value]));
+          const nifty = normalized["NIFTY 50"] || normalized["NIFTY"] || normalized["NIFTY50"];
+          const sensex = normalized["SENSEX"] || normalized["BSE SENSEX"] || normalized["S&P BSE SENSEX"];
+          // Always render both requested indices; missing API data is shown as WAITING, not omitted.
+          cards.innerHTML = [
+            renderIndex("NIFTY 50", nifty || {}),
+            renderIndex("SENSEX", sensex || {})
+          ].join("");
+          const available = [nifty,sensex].filter(Boolean).length;
+          status.textContent = `API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
         } catch (error) {
           cards.innerHTML = `<div class="kmi-state kmi-error">DATA UNAVAILABLE</div>`;
           status.textContent = "Key Market Indicators API unavailable";
