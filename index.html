@@ -39,31 +39,23 @@
     .dis-footnote { margin-top:12px; color:#64748b; font-size:.78rem; }
     .dis-error { color:#b91c1c; }
 
-    /* Key Market Indicators styles are isolated from existing DIS/dashboard styles. */
-    .kmi-section { margin:22px 0; }
-    .kmi-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
-    .kmi-subtitle,.kmi-muted { color:#64748b; font-size:.9rem; }
-    .kmi-refresh { border:1px solid #cbd5e1; border-radius:8px; background:#fff; padding:8px 12px; cursor:pointer; }
-    .kmi-index-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:14px; margin-top:14px; }
-    .kmi-index-card { border:1px solid #e2e8f0; border-radius:12px; padding:14px; min-width:0; }
-    .kmi-index-title { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
-    .kmi-tf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-    .kmi-tf-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:9px; padding:11px; min-width:0; }
-    .kmi-score { font-size:1.65rem; font-weight:800; margin:5px 0 2px; }
-    .kmi-meter { height:7px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:8px 0 10px; }
-    .kmi-meter-fill { height:100%; background:#64748b; border-radius:99px; }
-    .kmi-meter-fill.positive { background:#16a34a; }
-    .kmi-meter-fill.negative { background:#dc2626; }
-    .kmi-indicators { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin-top:10px; }
-    .kmi-indicator { background:#fff; border:1px solid #e2e8f0; border-radius:7px; padding:8px; min-width:0; }
-    .kmi-indicator strong { display:block; font-size:.78rem; }
-    .kmi-indicator span { display:block; color:#475569; font-size:.76rem; overflow-wrap:anywhere; margin-top:3px; }
-    .kmi-tag { display:inline-block; border-radius:999px; padding:3px 7px; background:#f1f5f9; color:#475569; font-size:.68rem; font-weight:700; }
-    .kmi-tag.positive { background:#dcfce7; color:#166534; }
-    .kmi-tag.negative { background:#fee2e2; color:#991b1b; }
-    .kmi-state { border:1px dashed #cbd5e1; border-radius:10px; padding:15px; color:#64748b; margin-top:12px; }
-    .kmi-error { color:#b91c1c; }
-    .kmi-footnote { color:#64748b; font-size:.78rem; margin-top:12px; }
+    /* Compact positive/negative Key Market Indicators */
+    .kmi-section{margin:22px 0}
+    .kmi-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .kmi-subtitle,.kmi-muted{color:#64748b;font-size:.9rem}
+    .kmi-refresh{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
+    .kmi-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .kmi-index-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}
+    .kmi-index-card h3{margin:0 0 12px}
+    .kmi-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .kmi-signal{display:flex;justify-content:space-between;align-items:center;gap:8px;border-radius:9px;padding:13px;background:#f1f5f9;color:#475569}
+    .kmi-signal strong{font-size:.82rem}
+    .kmi-signal.positive{background:#dcfce7;color:#166534}
+    .kmi-signal.negative{background:#fee2e2;color:#991b1b}
+    .kmi-signal.waiting{background:#f1f5f9;color:#64748b}
+    .kmi-state{padding:12px;color:#64748b}
+    .kmi-error{color:#b91c1c}
+    @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal{padding:10px}}
     .additional-info { margin:22px 0; }
     .additional-info > summary { cursor:pointer; font-weight:700; font-size:1.02rem; }
     .additional-note { color:#64748b; font-size:.82rem; margin:10px 0 14px; }
@@ -71,6 +63,25 @@
     #probability-table, #history-data, #candle-data { overflow-x:auto; }
     #probability-table table, #history-data table, #candle-data table { width:100%; border-collapse:collapse; }
     #probability-table th, #probability-table td, #history-data th, #history-data td, #candle-data th, #candle-data td { padding:8px; border-bottom:1px solid #e2e8f0; white-space:nowrap; text-align:left; }
+
+
+    .market-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 22px}
+    .market-panel{min-width:0;padding:18px}
+    .market-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .market-panel-heading h2{margin:0}
+    .market-status{font-size:.75rem;color:#a16207;background:#fef3c7;padding:5px 8px;border-radius:20px}
+    .market-price{font-size:2rem;font-weight:800;color:#1e293b;margin-top:12px}
+    .market-caption,.chart-foot,.muted-line{color:#64748b;font-size:.8rem}
+    .chart-wrap{height:250px;width:100%;margin-top:12px;position:relative}
+    .chart-wrap canvas{width:100%;height:100%;display:block}
+    .chart-foot{margin:8px 0 0}
+    @media(max-width:700px){.market-chart-grid{grid-template-columns:1fr}.chart-wrap{height:220px}}
+    .additional-info{margin:22px 0}.additional-info>summary{cursor:pointer;font-weight:800;font-size:1.05rem;padding:4px}
+    .additional-note{color:#64748b;font-size:.82rem;margin:10px 0 14px}
+    .additional-info .dashboard{margin:12px 0 18px}
+    #probability-table,#history-data,#nifty-candle-data,#sensex-candle-data{overflow-x:auto}
+    #probability-table table,#history-data table,#nifty-candle-data table,#sensex-candle-data table{width:100%;border-collapse:collapse}
+    #probability-table th,#probability-table td,#history-data th,#history-data td,#nifty-candle-data th,#nifty-candle-data td,#sensex-candle-data th,#sensex-candle-data td{padding:8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;text-align:left}
 
   </style>
 </head>
@@ -81,81 +92,56 @@
   </header>
 
   <main>
-    <section class="market-card">
-      <h2>NIFTY 50</h2>
-      <p id="market-status">CONNECTING TO LIVE DATA...</p>
-      <h3 id="market-price">--</h3>
-      <small>Latest stored 5-minute candle close (not a live tick price)</small>
+    <section class="market-chart-grid" aria-label="NIFTY and SENSEX market charts">
+      <article class="market-panel card" id="nifty-panel">
+        <div class="market-panel-heading"><h2>NIFTY 50</h2><span id="nifty-status" class="market-status">Connecting...</span></div>
+        <div class="market-price" id="nifty-price">--</div>
+        <p class="market-caption">Latest stored 5-minute candle close · Not a live tick price</p>
+        <div class="chart-wrap"><canvas id="nifty-chart" aria-label="NIFTY 50 five-minute candlestick chart"></canvas></div>
+        <p class="chart-foot" id="nifty-chart-time">Waiting for stored candles...</p>
+      </article>
+      <article class="market-panel card" id="sensex-panel">
+        <div class="market-panel-heading"><h2>SENSEX</h2><span id="sensex-status" class="market-status">Connecting...</span></div>
+        <div class="market-price" id="sensex-price">--</div>
+        <p class="market-caption">Latest stored 5-minute candle close · Not a live tick price</p>
+        <div class="chart-wrap"><canvas id="sensex-chart" aria-label="SENSEX five-minute candlestick chart"></canvas></div>
+        <p class="chart-foot" id="sensex-chart-time">Waiting for stored candles...</p>
+      </article>
     </section>
 
-<!-- New Directional Intelligence section -->
     <section class="card dis-section" id="directional-intelligence">
-      <div class="dis-heading">
-        <div>
-          <h2>Directional Intelligence (DIS)</h2>
-          <p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p>
-        </div>
-        <button class="dis-refresh" id="dis-refresh" type="button">Refresh</button>
-      </div>
+      <div class="dis-heading"><div><h2>Directional Intelligence (DIS)</h2><p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p></div><button class="dis-refresh" id="dis-refresh" type="button">Refresh</button></div>
       <p id="dis-status" class="dis-muted" aria-live="polite">Loading directional signals...</p>
       <div id="dis-cards" class="dis-grid"></div>
       <p class="dis-footnote">Score is a rule-based confluence score, not a probability or a guaranteed prediction. Data refreshes automatically every 60 seconds.</p>
     </section>
 
-
-    <!-- Key Market Indicators: read-only display from the existing Worker API. -->
     <section class="card kmi-section" id="key-market-indicators">
-      <div class="kmi-heading">
-        <div>
-          <h2>Key Market Indicators</h2>
-          <p class="kmi-subtitle">NIFTY 50 &amp; SENSEX · 5 and 10 Minute · Weighted research score</p>
-        </div>
-        <button class="kmi-refresh" id="kmi-refresh" type="button">Refresh</button>
-      </div>
+      <div class="kmi-heading"><div><h2>Key Market Indicators</h2><p class="kmi-subtitle">NIFTY 50 &amp; SENSEX · 5 and 10 Minute</p></div><button class="kmi-refresh" id="kmi-refresh" type="button">Refresh</button></div>
       <p id="kmi-status" class="kmi-muted" aria-live="polite">Loading key market indicators...</p>
       <div id="kmi-cards" class="kmi-index-grid"></div>
-      <p class="kmi-footnote">Score is a weighted research score, not probability. EMA 29 · RSI 23 · ADX 23 · VWAP 10 · ATR 15. ATR is volatility context only. VWAP is shown as unavailable when meaningful volume is missing. Data refreshes every 60 seconds.</p>
     </section>
 
-    <details class="additional-info card" id="additional-information">
-      <summary>Additional Information · Scanner · Probability Summary · History · Telegram</summary>
-      <p class="additional-note">Operational status, historical records and stored candle data.</p>
-    <section class="dashboard">
-      <div class="card">
-        <h3>Scanner</h3>
-        <p>5 / 10 / 15 / 30 Min</p>
-        <span id="scanner-status">Managed by Cloudflare Worker schedule</span>
-      </div>
-      <div class="card">
-        <h3>Probability</h3>
-        <p>Historical Pattern Statistics</p>
-        <span id="probability-status">Loading data...</span>
-      </div>
-      <div class="card">
-        <h3>History</h3>
-        <p>Previous Signals</p>
-        <span id="history-status">Loading data...</span>
-      </div>
-      <div class="card">
-        <h3>Telegram</h3>
-        <p>Alert Connection</p>
-        <span id="telegram-status">Alerts managed by Worker</span>
-      </div>
-    </section>
-
-        <section class="card">
-      <h2>Historical Signal Records</h2>
-      <div id="history-data">Loading historical events...</div>
-    </section>
-      </details>
-
-    <section class="card">
-      <h2>Probability Analysis</h2>
-      <p>Historical NIFTY 50 Pattern Statistics</p>
+    <section class="card" id="probability-analysis">
+      <h2>Probability Analysis</h2><p>Historical Pattern Statistics</p>
+      <p id="probability-status" class="muted-line">Loading probability data...</p>
       <div id="probability-table">Loading probability data...</div>
     </section>
 
-</main>
+    <details class="additional-info card" id="additional-information">
+      <summary>Additional Information</summary>
+      <p class="additional-note">Scanner · Probability Summary · History · Telegram · Key Market Indicators · Stored Candles</p>
+      <section class="dashboard">
+        <div class="card"><h3>Scanner</h3><p>5 / 10 / 15 / 30 Min</p><span id="scanner-status">Managed by Cloudflare Worker schedule</span></div>
+        <div class="card"><h3>Probability Summary</h3><p>Historical Pattern Statistics</p><span id="probability-summary-status">Loading data...</span></div>
+        <div class="card"><h3>History</h3><p>Previous Signals</p><span id="history-status">Loading data...</span></div>
+        <div class="card"><h3>Telegram</h3><p>Alert Connection</p><span id="telegram-status">Alerts managed by Worker</span></div>
+      </section>
+      <section class="card"><h2>Historical Signal Records</h2><div id="history-data">Loading historical events...</div></section>
+      <section class="card"><h2>Stored Candles – NIFTY 50</h2><p id="nifty-candle-status">Loading...</p><div id="nifty-candle-data"></div></section>
+      <section class="card"><h2>Stored Candles – SENSEX</h2><p id="sensex-candle-status">Loading...</p><div id="sensex-candle-data"></div></section>
+    </details>
+  </main>
 
   <footer>
     <p>STEAM ENGINE | Research Only | No Auto Orders</p>
@@ -260,62 +246,19 @@
       const status = document.getElementById("kmi-status");
       const refreshButton = document.getElementById("kmi-refresh");
       if (!cards || !status || !refreshButton) return;
-
-      const safe = (value) => String(value ?? "--").replace(/[&<>"']/g, ch => ({
-        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
-      }[ch]));
-      const number = (value, digits=2) => Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "--";
-      const formatTime = (value) => {
-        if (!value) return "Time unavailable";
-        const parsed = new Date(value);
-        return Number.isNaN(parsed.getTime()) ? safe(value) : parsed.toLocaleString("en-IN", {timeZone:"Asia/Kolkata"});
-      };
-      const tagClass = (statusText, direction) => {
-        const value = String(direction || statusText || "").toUpperCase();
-        if (["BULLISH","UP","STRONG_TREND"].includes(value)) return "positive";
-        if (["BEARISH","DOWN"].includes(value)) return "negative";
-        return "";
-      };
-      function indicatorTile(label, detail, state, points, maxPoints, direction) {
-        return `<div class="kmi-indicator"><strong>${safe(label)} <span class="kmi-tag ${tagClass(state,direction)}">${safe(state || "--")}</span></strong><span>${safe(detail)}</span><span>${safe(points ?? 0)} / ${safe(maxPoints ?? 0)} points</span></div>`;
-      }
-      function renderTimeframe(name, item) {
-        if (!item || item.status !== "READY") {
-          return `<article class="kmi-tf-card"><strong>${safe(name)}</strong><div class="kmi-state">${safe(item?.status || "WAITING_FOR_DATA")}</div></article>`;
+      const safe = value => String(value ?? "--").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      function renderTimeframe(label, item) {
+        if (!item || item.status !== "READY" || !Number.isFinite(Number(item.weighted_score))) {
+          return `<div class="kmi-signal waiting"><span>${label}</span><strong>WAITING</strong></div>`;
         }
-        const indicators = item.indicators || {};
-        const ema = indicators.ema || {}, rsi = indicators.rsi || {}, adx = indicators.adx || {}, vwap = indicators.vwap || {}, atr = indicators.atr || {};
-        const score = Number(item.weighted_score);
-        const scoreText = Number.isFinite(score) ? score.toFixed(1) : "--";
-        const scoreWidth = Number.isFinite(score) ? Math.max(0,Math.min(100,score)) : 0;
-        const scoreClass = score >= 50 ? "positive" : "negative";
-        const emaDetail = ema.value ? `EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}` : "Value unavailable";
-        const rsiDetail = rsi.value != null ? `RSI ${number(rsi.value,1)}` : "Value unavailable";
-        const adxDetail = adx.value ? `ADX ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}` : "Value unavailable";
-        const vwapDetail = vwap.status === "DATA_UNAVAILABLE" ? (vwap.message || "Meaningful volume unavailable") : (vwap.value != null ? `VWAP ${number(vwap.value)}` : "Value unavailable");
-        const atrDetail = atr.value != null ? `ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%` : "Value unavailable";
-        return `<article class="kmi-tf-card">
-          <strong>${safe(name)}</strong>
-          <div class="kmi-score">${scoreText}<small style="font-size:.75rem;color:#64748b"> / 100</small></div>
-          <div class="kmi-muted">Directional points ${safe(item.directional_points ?? "--")} / ${safe(item.available_directional_max_points ?? "--")}</div>
-          <div class="kmi-meter"><div class="kmi-meter-fill ${scoreClass}" style="width:${scoreWidth}%"></div></div>
-          <div class="kmi-indicators">
-            ${indicatorTile("EMA · 29",emaDetail,ema.status,ema.points,ema.max_points)}
-            ${indicatorTile("RSI · 23",rsiDetail,rsi.status,rsi.points,rsi.max_points)}
-            ${indicatorTile("ADX · 23",adxDetail,adx.status,adx.points,adx.max_points,adx.direction)}
-            ${indicatorTile("VWAP · 10",vwapDetail,vwap.status,vwap.points,vwap.max_points)}
-            ${indicatorTile("ATR · 15",atrDetail,atr.status,atr.points,atr.max_points)}
-          </div>
-          <p class="kmi-muted">Candle: ${formatTime(item.candle_time)} · Volume: ${safe(item.volume_quality || "--")}</p>
-        </article>`;
+        const positive = Number(item.weighted_score) >= 50;
+        return `<div class="kmi-signal ${positive ? "positive" : "negative"}"><span>${label}</span><strong>${positive ? "POSITIVE" : "NEGATIVE"}</strong></div>`;
       }
-      function renderIndex(indexName, timeframes) {
-        const tf5 = renderTimeframe("5 Minute",timeframes?.["5 Minute"]);
-        const tf10 = renderTimeframe("10 Minute",timeframes?.["10 Minute"]);
-        return `<section class="kmi-index-card"><div class="kmi-index-title"><strong>${safe(indexName)}</strong><span class="kmi-tag">5m + 10m</span></div><div class="kmi-tf-grid">${tf5}${tf10}</div></section>`;
+      function renderIndex(name, frames) {
+        return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;
       }
-      async function loadKeyIndicators() {
-        status.textContent = "Fetching Key Market Indicators...";
+      async function load() {
+        status.textContent = "Loading...";
         status.classList.remove("kmi-error");
         try {
           const response = await fetch(endpoint,{cache:"no-store"});
@@ -324,21 +267,17 @@
           if (!data.success) throw new Error(data.error || "API request failed");
           const indices = data.indices || {};
           const names = ["NIFTY 50","SENSEX"].filter(name => indices[name]);
-          if (!names.length) {
-            cards.innerHTML = `<div class="kmi-state">Indicator data is not available yet.</div>`;
-          } else {
-            cards.innerHTML = names.map(name => renderIndex(name,indices[name])).join("");
-          }
-          status.textContent = `API connected · ${names.length} index(es) · Updated ${formatTime(new Date().toISOString())} · ${safe(data.score_type || "Weighted research score")}`;
+          cards.innerHTML = names.length ? names.map(name => renderIndex(name,indices[name])).join("") : `<div class="kmi-state">WAITING FOR DATA</div>`;
+          status.textContent = `API connected · ${names.length} index(es) · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
         } catch (error) {
-          cards.innerHTML = `<div class="kmi-state kmi-error">Could not load Key Market Indicators: ${safe(error.message)}. Check the Worker API and browser console.</div>`;
+          cards.innerHTML = `<div class="kmi-state kmi-error">DATA UNAVAILABLE</div>`;
           status.textContent = "Key Market Indicators API unavailable";
           status.classList.add("kmi-error");
         }
       }
-      refreshButton.addEventListener("click",loadKeyIndicators);
-      loadKeyIndicators();
-      window.setInterval(loadKeyIndicators,60000);
+      refreshButton.addEventListener("click",load);
+      load();
+      window.setInterval(load,60000);
     })();
   </script>
 
