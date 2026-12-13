@@ -89,3 +89,13 @@ footer { color:#8298b2 !important; }
   .prob-pattern-badge { font-size:9px; padding:4px 6px; }
   .prob-pattern-title-wrap h3 { font-size:.9rem; }
 }
+
+/* Separate NIFTY 50 and SENSEX probability panels */
+.prob-index-sections { display:grid; grid-template-columns:1fr; gap:24px; }
+.prob-index-section { min-width:0; padding:16px; border:1px solid #31506d; border-radius:18px; background:linear-gradient(145deg,rgba(15,35,56,.82),rgba(8,22,38,.92)); }
+.prob-index-section-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; margin:0 0 14px; padding:2px 2px 14px; border-bottom:1px solid #304761; }
+.prob-index-section-heading h2 { margin:0; color:#f4f9ff; font-size:1.12rem; font-weight:850; letter-spacing:.5px; }
+.prob-index-section-heading p { margin:4px 0 0; color:#91a6bf; font-size:.78rem; }
+.prob-index-section-tag { flex:0 0 auto; padding:6px 10px; border:1px solid #31506d; border-radius:999px; color:#8bd8ff; background:#102b43; font-size:.65rem; font-weight:800; letter-spacing:.6px; }
+.prob-index-section .prob-pattern-list { gap:12px; }
+@media (max-width:640px) { .prob-index-section { padding:10px; border-radius:14px; } .prob-index-section-heading { align-items:flex-start; } .prob-index-section-heading h2 { font-size:1rem; } .prob-index-section-tag { font-size:8px; padding:4px 6px; } }
