@@ -1,230 +1,91 @@
+/* STEAM ENGINE base layout */
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f4f6fa;color:#202938;line-height:1.5}
+header{background:#fff;padding:24px 6%;border-bottom:1px solid #e5e7eb}
+header h1{font-size:26px;letter-spacing:2px;color:#172b4d}
+header p{margin-top:7px;color:#778399;font-size:14px}
+main{max-width:1100px;margin:30px auto;padding:0 20px}
+.market-card{background:#fff;padding:28px;border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.04);border:1px solid #e8edf4}
+.market-card h2{font-size:18px;color:#66758b}.market-card h3{font-size:38px;margin:18px 0 8px;color:#172b4d}
+#market-status{display:inline-block;margin-top:12px;padding:7px 12px;background:#fff4df;color:#a56b00;border-radius:20px;font-size:11px;font-weight:bold}
+.market-card small{color:#8a94a6}.dashboard{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:22px}
+.card{background:#fff;padding:24px;border-radius:14px;border:1px solid #e8edf4;box-shadow:0 4px 15px rgba(0,0,0,.03);margin-top:18px;min-width:0}
+.dashboard .card{margin-top:0}.card h2{font-size:21px;color:#172b4d}.card h3{font-size:17px;color:#263b5a}
+.card p{margin:12px 0;color:#778399;font-size:14px}.card span{color:#a56b00;font-size:12px}
+#probability-table,#history-data{width:100%;overflow-x:auto;margin-top:16px;border-radius:10px;-webkit-overflow-scrolling:touch}
+#probability-table table,#history-data table{width:100%;min-width:850px;border-collapse:collapse;background:#fff;font-size:13px;text-align:left}
+#probability-table th,#history-data th{background:#edf2f8;color:#263b5a;font-weight:bold;padding:13px 12px;border-bottom:2px solid #dce4ee;white-space:nowrap}
+#probability-table td,#history-data td{padding:12px;color:#39465a;border-bottom:1px solid #edf0f5;white-space:nowrap}
+#probability-table tbody tr:nth-child(even),#history-data tbody tr:nth-child(even){background:#f8fafd}
+#probability-table tbody tr:hover,#history-data tbody tr:hover{background:#edf4ff}
+#probability-status,#history-status{font-weight:600}
+footer{text-align:center;padding:25px 10px;color:#929bad;font-size:12px}
+@media(max-width:600px){.dashboard{grid-template-columns:1fr}header{padding:20px}header h1{font-size:22px}main{margin:18px auto;padding:0 12px}.market-card{padding:20px}.market-card h3{font-size:32px}.card{padding:18px}.card h2{font-size:19px}#probability-table table,#history-data table{min-width:850px;font-size:12px}#probability-table th,#history-data th,#probability-table td,#history-data td{padding:10px}}
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* =========================================================
+   STEAM ENGINE — premium trading dashboard theme
+   ========================================================= */
+:root { color-scheme: dark; --se-bg:#07111f; --se-panel:#101e31; --se-panel-2:#14243a; --se-line:#263951; --se-text:#e7eef8; --se-muted:#91a4bd; --se-blue:#38bdf8; --se-green:#22c55e; --se-red:#fb7185; }
+html { background:var(--se-bg); }
+body { background:radial-gradient(ellipse at 12% 0%, #142c49 0%, #091626 42%, #060d18 100%) !important; color:var(--se-text) !important; }
+header { background:linear-gradient(115deg,#0d1b2d,#132b46 65%,#0c1a2b) !important; border-bottom:1px solid #29415d !important; box-shadow:0 8px 30px rgba(0,0,0,.22); }
+header h1 { color:#f3f8ff !important; letter-spacing:3px !important; }
+header h1::before { content:"▰ "; color:var(--se-blue); }
+header p { color:#a8bdd5 !important; }
+main { max-width:1240px !important; }
+.card, .market-panel { background:linear-gradient(145deg,rgba(18,34,54,.98),rgba(12,25,42,.98)) !important; border:1px solid var(--se-line) !important; box-shadow:0 12px 30px rgba(0,0,0,.18) !important; color:var(--se-text) !important; }
+.card h2,.card h3,.market-panel h2 { color:#e7f1ff !important; }
+.card p,.market-caption,.chart-foot,.muted-line { color:var(--se-muted) !important; }
+.card span { color:#b6c7dc; }
+.market-price { color:#f1f7ff !important; }
+.market-status { background:#352d18 !important; color:#fbbf24 !important; }
+#market-status { background:#352d18 !important; color:#fbbf24 !important; }
+.dis-card,.kmi-index-card { background:#14243a !important; border-color:#2b405a !important; color:var(--se-text); }
+.dis-subtitle,.dis-muted,.kmi-subtitle,.kmi-muted { color:var(--se-muted) !important; }
+.dis-tf,.kmi-expand,.kmi-indicator { background:#0c1a2b !important; border-color:#2a3d55 !important; color:var(--se-text); }
+.kmi-indicator span { color:#a9bad0 !important; }
+.dis-refresh,.kmi-refresh { background:#152b43 !important; border-color:#36516f !important; color:#d9edff !important; }
+.dis-refresh:hover,.kmi-refresh:hover { background:#1d3a59 !important; }
+.additional-info { color:var(--se-text); }
+.additional-info > summary { color:#e7f1ff; }
+.additional-note { color:var(--se-muted) !important; }
+#history-data table,#candle-data table,#nifty-candle-data table,#sensex-candle-data table { background:#0d1b2c !important; color:var(--se-text); }
+#history-data th,#candle-data th,#nifty-candle-data th,#sensex-candle-data th { background:#1a3049 !important; color:#dcecff !important; border-color:#2b4058 !important; }
+#history-data td,#candle-data td,#nifty-candle-data td,#sensex-candle-data td { color:#c1d0e2 !important; border-color:#22364d !important; }
+#history-data tr:nth-child(even),#candle-data tr:nth-child(even) { background:#112238 !important; }
+footer { color:#8298b2 !important; }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f6fa;
-  color: #202938;
-  line-height: 1.5;
-}
-
-header {
-  background: #ffffff;
-  padding: 24px 6%;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-header h1 {
-  font-size: 26px;
-  letter-spacing: 2px;
-  color: #172b4d;
-}
-
-header p {
-  margin-top: 7px;
-  color: #778399;
-  font-size: 14px;
-}
-
-main {
-  max-width: 1100px;
-  margin: 30px auto;
-  padding: 0 20px;
-}
-
-.market-card {
-  background: #ffffff;
-  padding: 28px;
-  border-radius: 16px;
-  box-shadow: 0 4px 18px rgba(0,0,0,0.04);
-  border: 1px solid #e8edf4;
-}
-
-.market-card h2 {
-  font-size: 18px;
-  color: #66758b;
-}
-
-.market-card h3 {
-  font-size: 38px;
-  margin: 18px 0 8px;
-  color: #172b4d;
-}
-
-#market-status {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 7px 12px;
-  background: #fff4df;
-  color: #a56b00;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: bold;
-}
-
-.market-card small {
-  color: #8a94a6;
-}
-
-.dashboard {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-  margin-top: 22px;
-}
-
-.card {
-  background: #ffffff;
-  padding: 24px;
-  border-radius: 14px;
-  border: 1px solid #e8edf4;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.03);
-  margin-top: 18px;
-  min-width: 0;
-}
-
-.dashboard .card {
-  margin-top: 0;
-}
-
-.card h2 {
-  font-size: 21px;
-  color: #172b4d;
-}
-
-.card h3 {
-  font-size: 17px;
-  color: #263b5a;
-}
-
-.card p {
-  margin: 12px 0;
-  color: #778399;
-  font-size: 14px;
-}
-
-.card span {
-  color: #a56b00;
-  font-size: 12px;
-}
-
-/* TABLE CONTAINERS */
-
-#probability-table,
-#history-data {
-  width: 100%;
-  overflow-x: auto;
-  margin-top: 16px;
-  border-radius: 10px;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* TABLE DESIGN */
-
-#probability-table table,
-#history-data table {
-  width: 100%;
-  min-width: 850px;
-  border-collapse: collapse;
-  background: #ffffff;
-  font-size: 13px;
-  text-align: left;
-}
-
-#probability-table th,
-#history-data th {
-  background: #edf2f8;
-  color: #263b5a;
-  font-weight: bold;
-  padding: 13px 12px;
-  border-bottom: 2px solid #dce4ee;
-  white-space: nowrap;
-}
-
-#probability-table td,
-#history-data td {
-  padding: 12px;
-  color: #39465a;
-  border-bottom: 1px solid #edf0f5;
-  white-space: nowrap;
-}
-
-#probability-table tbody tr:nth-child(even),
-#history-data tbody tr:nth-child(even) {
-  background: #f8fafd;
-}
-
-#probability-table tbody tr:hover,
-#history-data tbody tr:hover {
-  background: #edf4ff;
-}
-
-/* STATUS TEXT */
-
-#probability-status,
-#history-status {
-  font-weight: 600;
-}
-
-/* FOOTER */
-
-footer {
-  text-align: center;
-  padding: 25px 10px;
-  color: #929bad;
-  font-size: 12px;
-}
-
-/* MOBILE DESIGN */
-
-@media (max-width: 600px) {
-  .dashboard {
-    grid-template-columns: 1fr;
-  }
-
-  header {
-    padding: 20px;
-  }
-
-  header h1 {
-    font-size: 22px;
-  }
-
-  main {
-    margin: 18px auto;
-    padding: 0 12px;
-  }
-
-  .market-card {
-    padding: 20px;
-  }
-
-  .market-card h3 {
-    font-size: 32px;
-  }
-
-  .card {
-    padding: 18px;
-  }
-
-  .card h2 {
-    font-size: 19px;
-  }
-
-  #probability-table table,
-  #history-data table {
-    min-width: 850px;
-    font-size: 12px;
-  }
-
-  #probability-table th,
-  #history-data th,
-  #probability-table td,
-  #history-data td {
-    padding: 10px;
-  }
+/* Pattern-wise probability cards */
+#probability-analysis { overflow:hidden; }
+#probability-analysis > h2 { display:flex; align-items:center; gap:10px; }
+#probability-analysis > h2::before { content:"◈"; color:var(--se-blue); font-size:1.25em; }
+#probability-status { color:#9eb2ca !important; }
+#probability-table { overflow:visible !important; margin-top:18px !important; }
+.prob-pattern-list { display:grid; grid-template-columns:1fr; gap:16px; }
+.prob-pattern-card { min-width:0; overflow:hidden; border:1px solid #2a405b; border-radius:14px; background:linear-gradient(145deg,#12243a,#0c1a2c); box-shadow:0 8px 22px rgba(0,0,0,.16); }
+.prob-pattern-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 18px; border-bottom:1px solid #2a405b; background:linear-gradient(90deg,rgba(56,189,248,.09),transparent 70%); }
+.prob-pattern-title-wrap { display:flex; align-items:center; gap:14px; min-width:0; }
+.prob-pattern-title-wrap h3 { margin:0; color:#f0f7ff !important; font-size:1rem; font-weight:750; }
+.prob-pattern-title-wrap p { margin:3px 0 0 !important; color:#91a6bf !important; font-size:.78rem !important; }
+.pattern-candle { width:78px; height:42px; flex:0 0 auto; padding:4px; border:1px solid #34516e; border-radius:9px; background:#0a1727; color:#45d49a; }
+.prob-pattern-badge { flex:0 0 auto; border:1px solid #31506d; border-radius:999px; padding:5px 9px; color:#8bd8ff; background:#102b43; font-size:.65rem; font-weight:800; letter-spacing:.7px; }
+.prob-table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.prob-pattern-table { width:100%; min-width:1000px; border-collapse:collapse; font-size:12px; }
+.prob-pattern-table th { padding:11px 12px; background:#172c44; color:#bcd0e6; text-align:left; white-space:nowrap; font-size:10px; letter-spacing:.45px; text-transform:uppercase; border-bottom:1px solid #304761; }
+.prob-pattern-table td { padding:12px; border-bottom:1px solid #20364e; color:#d2deec; white-space:nowrap; }
+.prob-pattern-table tbody tr:nth-child(even) { background:rgba(30,52,77,.36); }
+.prob-pattern-table tbody tr:hover { background:rgba(56,189,248,.08); }
+.prob-index { color:#e6f3ff; font-weight:750; }
+.prob-pattern-table .up-cell { color:#4ade80; font-weight:750; }
+.prob-pattern-table .down-cell { color:#fb7185; font-weight:750; }
+.prob-pattern-table .accuracy-cell { color:#67e8a5; font-weight:750; }
+.prob-pattern-table .pending-cell { color:#fbbf24; font-weight:700; }
+.evidence-chip { display:inline-block; border:1px solid #344b64; border-radius:6px; padding:3px 7px; color:#a9bfd8; background:#15283e; font-size:10px; }
+.prob-empty { border:1px dashed #3a526d; border-radius:12px; padding:22px; color:#a5b8ce; text-align:center; background:#0e1d30; }
+@media(max-width:600px) {
+  .prob-pattern-heading { align-items:flex-start; padding:13px; }
+  .prob-pattern-title-wrap { gap:10px; }
+  .pattern-candle { width:64px; height:38px; }
+  .prob-pattern-badge { font-size:9px; padding:4px 6px; }
+  .prob-pattern-title-wrap h3 { font-size:.9rem; }
 }
