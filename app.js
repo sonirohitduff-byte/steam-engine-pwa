@@ -241,7 +241,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 ? "--"
                 : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`,
               `${result.matched} / ${result.total}`,
-              result.total < 20 || accuracy === null ? "INSUFFICIENT SAMPLE" : `${accuracy.toFixed(2)}%`,
+              accuracy === null ? "PENDING" : `${accuracy.toFixed(2)}%`,
               group.evidence_status
             ];
           });
