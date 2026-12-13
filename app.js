@@ -198,14 +198,17 @@ document.addEventListener("DOMContentLoaded", async () => {
       if (data.success !== true) throw new Error(data.error || "Historical API returned unsuccessful response");
 
       const events = Array.isArray(data.historical_events) ? data.historical_events : [];
+      const rollingEvents = Array.isArray(data.probability_events_30d)
+        ? data.probability_events_30d : [];
       const groups = Array.isArray(data.probability_groups) ? data.probability_groups : [];
 
-      if (probabilityStatus) probabilityStatus.textContent = `${groups.length} groups available`;
-      if (historyStatus) historyStatus.textContent = `${events.length} historical events`;
+      if (probabilityStatus) probabilityStatus.textContent = `${groups.length} groups · rolling 30 days`;
+      if (historyStatus) historyStatus.textContent = `${events.length} historical events · all-time`;
 
       const accuracyMap = new Map();
-      events.forEach((event) => {
-        const key = [event.timeframe, event.pattern, event.pivot_name].join("|");
+      rollingEvents.forEach((event) => {
+        const marketIndex = event.market_index || event.index || "UNKNOWN";
+        const key = [marketIndex, event.timeframe, event.pattern, event.pivot_name].join("|");
         if (!accuracyMap.has(key)) accuracyMap.set(key, { matched: 0, total: 0 });
         const result = accuracyMap.get(key);
         const expected = event.expected_direction;
@@ -221,16 +224,19 @@ document.addEventListener("DOMContentLoaded", async () => {
           probabilityTable.textContent = "No probability data available.";
         } else {
           const rows = groups.map((group) => {
-            const key = [group.timeframe, group.pattern, group.pivot_name].join("|");
+            const marketIndex = group.market_index || group.index || "UNKNOWN";
+            const key = [marketIndex, group.timeframe, group.pattern, group.pivot_name].join("|");
             const result = accuracyMap.get(key) || { matched: 0, total: 0 };
             const accuracy = result.total > 0 ? (result.matched / result.total) * 100 : null;
             return [
+              marketIndex,
               group.timeframe,
               group.pattern,
               group.pivot_name,
-              group.directional_n,
+              group.total_events,
               group.up_pct_beta_smoothed == null ? "--" : `${Number(group.up_pct_beta_smoothed).toFixed(2)}%`,
               group.down_pct_raw == null ? "--" : `${Number(group.down_pct_raw).toFixed(2)}%`,
+              group.neutral_pct == null ? "--" : `${Number(group.neutral_pct).toFixed(2)}%`,
               group.up_wilson_95_low == null || group.up_wilson_95_high == null
                 ? "--"
                 : `${Number(group.up_wilson_95_low).toFixed(2)}% – ${Number(group.up_wilson_95_high).toFixed(2)}%`,
@@ -240,7 +246,7 @@ document.addEventListener("DOMContentLoaded", async () => {
             ];
           });
           probabilityTable.replaceChildren(makeTable(
-            ["Timeframe", "Pattern", "Pivot", "Samples", "UP %", "DOWN %", "95% UP Range", "Matched", "Directional Accuracy", "Evidence"],
+            ["Index", "Timeframe", "Pattern", "Pivot", "Total Samples (30 Days)", "UP %", "DOWN %", "NEUTRAL %", "95% UP Range", "Matched Signals", "Directional Accuracy", "Evidence Status"],
             rows
           ));
         }
