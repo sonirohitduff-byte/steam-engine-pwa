@@ -220,9 +220,7 @@ document.addEventListener("DOMContentLoaded", async () => {
       });
 
       if (probabilityTable) {
-        if (!groups.length) {
-          probabilityTable.innerHTML = '<div class="prob-empty">No probability data available yet.</div>';
-        } else {
+        {
           const escapeHtml = (value) => String(value ?? "--").replace(/[&<>"']/g, ch => ({
             "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
           }[ch]));
@@ -268,14 +266,27 @@ document.addEventListener("DOMContentLoaded", async () => {
           });
 
           const indexOrder = ["NIFTY 50", "SENSEX"];
-          const orderedIndexes = [...byIndex.keys()].sort((a, b) => {
-            const ai = indexOrder.indexOf(a);
-            const bi = indexOrder.indexOf(b);
-            return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi) || a.localeCompare(b);
+          // Always render both supported indices, even when one has zero resolved samples.
+          const orderedIndexes = [...new Set([...indexOrder, ...byIndex.keys()])];
+          const pendingByIndex = new Map();
+          rollingEvents.forEach(event => {
+            if (["UP", "DOWN", "FLAT"].includes(String(event.outcome || "").toUpperCase())) return;
+            const marketIndex = normalizeIndex(event);
+            pendingByIndex.set(marketIndex, (pendingByIndex.get(marketIndex) || 0) + 1);
           });
 
           const indexSectionsHtml = orderedIndexes.map(marketIndex => {
-            const indexGroups = byIndex.get(marketIndex);
+            const indexGroups = byIndex.get(marketIndex) || [];
+            const pendingCount = pendingByIndex.get(marketIndex) || 0;
+            if (!indexGroups.length) {
+              return `<section class="prob-index-section">
+                <div class="prob-index-section-heading">
+                  <div><h2>${escapeHtml(marketIndex)}</h2><p>0 candle patterns · 0 resolved groups · 0 samples</p></div>
+                  <span class="prob-index-section-tag">INDEX PROBABILITY</span>
+                </div>
+                <div class="prob-empty">${pendingCount > 0 ? `${pendingCount} signal${pendingCount === 1 ? "" : "s"} waiting for 3 subsequent candles to resolve. No completed samples yet.` : "No resolved samples yet. The section will populate when an eligible pattern is recorded near a daily pivot and its outcome is resolved."}</div>
+              </section>`;
+            }
             const byPattern = new Map();
             indexGroups.forEach(group => {
               const pattern = group.pattern || "Unknown Pattern";
