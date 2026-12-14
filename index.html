@@ -47,9 +47,11 @@
     .kmi-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
     .kmi-expand{border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;min-width:0}
     .kmi-expand summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;font-weight:700}
-    .kmi-expand summary::-webkit-details-marker{display:none}.kmi-expand summary:after{content:"＋";color:#64748b}
+    .kmi-expand summary::-webkit-details-marker{display:none}.kmi-expand summary:after{content:"＋";color:#64748b;flex:0 0 auto;margin-left:5px}
     .kmi-expand[open] summary:after{content:"−"}.kmi-expand.positive summary{background:#dcfce7;color:#166534}
     .kmi-expand.negative summary{background:#fee2e2;color:#991b1b}.kmi-expand.waiting summary{background:#f1f5f9;color:#64748b}
+    .kmi-summary-right{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-width:0}
+    .kmi-summary-right b{white-space:nowrap}.kmi-summary-score{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
     .kmi-detail-body{padding:10px;border-top:1px solid #e2e8f0}.kmi-score{font-size:1.35rem;font-weight:800;margin:3px 0}
     .kmi-indicators{display:grid;grid-template-columns:1fr;gap:7px;margin-top:9px}
     .kmi-indicator{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:9px;min-width:0}
@@ -332,7 +334,8 @@ footer { color:#8298b2 !important; }
         const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
         const vwapText=vwap.status==="DATA_UNAVAILABLE"?(vwap.message||"Meaningful volume unavailable"):(vwap.value!=null?`VWAP ${number(vwap.value)}`:"Value unavailable");
         const atrText=atr.value!=null?`ATR14 ${number(atr.value)} · ATR% ${number(atr.atr_pct,4)}%`:"Value unavailable";
-        return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><b>${overall}</b></summary><div class="kmi-detail-body">
+        const scoreText=number(item.weighted_score,1);
+        return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
           <div class="kmi-score">${number(item.weighted_score,1)} / 100</div>
           <div class="kmi-muted">Directional points ${safe(item.directional_points??"--")} / ${safe(item.available_directional_max_points??"--")}</div>
           <div class="kmi-indicators">
