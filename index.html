@@ -81,7 +81,7 @@
 .kmi-expand.positive summary { background:#dcfce7 !important; }
 .kmi-expand.negative summary { background:#fee2e2 !important; }
 
-    .score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:5px 0 9px}
+    .score-guide{font-size:.72rem;line-height:1.55;color:#64748b;margin:5px 0 9px}.kmi-reference-guide{padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin:8px 0 12px}.kmi-reference-guide strong{color:#334155}.kmi-reference-guide span{display:inline-block;margin-top:4px}
     .dis-score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:4px 0 8px}
     .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
     @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal-grid{grid-template-columns:1fr}}
@@ -216,6 +216,17 @@ footer { color:#8298b2 !important; }
     <section class="card kmi-section" id="key-market-indicators">
       <div class="kmi-heading"><div><h2>Key Market Indicators</h2><p class="kmi-subtitle">NIFTY 50 &amp; SENSEX · 5 and 10 Minute</p></div><button class="kmi-refresh" id="kmi-refresh" type="button">Refresh</button></div>
       <p id="kmi-status" class="kmi-muted" aria-live="polite">Loading key market indicators...</p>
+      <div class="score-guide kmi-reference-guide">
+        <strong>Score &amp; indicator reading guide</strong><br>
+        <b>Weighted /100:</b> 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.<br>
+        <b>Directional /75:</b> +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.<br>
+        <b>EMA:</b> Price &gt; EMA20 &gt; EMA50 = Bullish · Price &lt; EMA20 &lt; EMA50 = Bearish; price vs EMA20 alone gives a partial reading.<br>
+        <b>RSI (14):</b> ≥60 Bullish · 55–59.99 Mild Bullish · 45.01–54.99 Neutral · 40.01–45 Mild Bearish · ≤40 Bearish.<br>
+        <b>ADX (14):</b> ≥25 Strong trend · 20–24.99 Moderate trend · &lt;20 Weak trend; +DI vs −DI shows direction.<br>
+        <b>RVOL:</b> ≥1.5x High Activity · 1.0–1.49x Above Average · &lt;1.0x Low Activity (compared with previous 20 candles).<br>
+        <b>ATR:</b> 0.75–1.35x recent baseline = Normal Volatility · below 0.75x = Low · above 1.35x = High.
+        <br><span>These are the dashboard's rule-based interpretation bands, not win probabilities or guaranteed trade signals. RVOL and ATR are context indicators, not directional votes.</span>
+      </div>
       <div id="kmi-cards" class="kmi-index-grid"></div>
     </section>
 
