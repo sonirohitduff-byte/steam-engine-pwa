@@ -350,19 +350,19 @@ footer { color:#8298b2 !important; }
       }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
-        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},vwap=x.vwap||{},atr=x.atr||{};
+        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},rvol=x.rvol||{},atr=x.atr||{};
         const positive=Number(item.weighted_score)>=50,overall=positive?"POSITIVE":"NEGATIVE";
         const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
         const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
         const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
-        const vwapText=vwap.status==="DATA_UNAVAILABLE"?"Index volume missing":(vwap.value!=null?`VWAP ${number(vwap.value)}`:"Value unavailable");
+        const rvolText=rvol.value!=null?`${number(rvol.value,2)}x · ${String(rvol.status||"").replaceAll("_"," ")}`:(rvol.status||"RVOL unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=number(item.weighted_score,1);
         return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
           <div class="kmi-muted">Directional ${safe(item.directional_points??"--")}/${safe(item.available_directional_max_points??"--")}</div>
           <div class="kmi-indicators">
             ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
-            ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("VWAP · 10",vwapText,vwap,vwap.direction)}
+            ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("RVOL · 10",rvolText,rvol,"ACTIVITY")}
             ${indicator("ATR · 15 · Volatility only",atrText,atr,"VOLATILITY")}
           </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Vol ${safe(item.volume_quality||"--")}</p>
         </div></details>`;
