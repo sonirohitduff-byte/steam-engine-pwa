@@ -39,6 +39,15 @@
     .dis-footnote { margin-top:12px; color:#64748b; font-size:.78rem; }
     .dis-error { color:#b91c1c; }
 
+
+    .kmi-indicators{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+    .kmi-indicator-compact{padding:6px 8px}
+    .kmi-indicator-line{display:flex;align-items:center;gap:6px;min-width:0}
+    .kmi-indicator-line strong{font-size:.76rem;white-space:nowrap}
+    .kmi-indicator-line .kmi-tag{margin-left:auto;white-space:nowrap}
+    .kmi-indicator-line .kmi-points{font-size:.73rem;white-space:nowrap}
+    .kmi-indicator-detail{font-size:.72rem;color:var(--se-muted);margin-top:2px;overflow-wrap:anywhere}
+
     /* KMI expandable indicator details */
     .kmi-section{margin:22px 0}.kmi-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .kmi-subtitle,.kmi-muted{color:#64748b;font-size:.9rem}.kmi-refresh{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
@@ -336,7 +345,8 @@ footer { color:#8298b2 !important; }
       function indicator(label,detail,item,direction){
         const state=item?.status||"UNKNOWN";
         const points=`${safe(item?.points??"--")}/${safe(item?.max_points??"--")}`;
-        return `<div class="kmi-indicator"><strong><span>${safe(label)}</span><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span></strong><span>${safe(detail)}</span><span class="kmi-points">Points ${points}</span></div>`;
+        const shortLabel=label.replace(/ · Volatility only/,"");
+        return `<div class="kmi-indicator kmi-indicator-compact"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
       }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
@@ -345,7 +355,7 @@ footer { color:#8298b2 !important; }
         const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
         const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
         const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
-        const vwapText=vwap.status==="DATA_UNAVAILABLE"?"Index volume unavailable":(vwap.value!=null?`VWAP ${number(vwap.value)}`:"Value unavailable");
+        const vwapText=vwap.status==="DATA_UNAVAILABLE"?"Index volume missing":(vwap.value!=null?`VWAP ${number(vwap.value)}`:"Value unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=number(item.weighted_score,1);
         return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
@@ -354,7 +364,7 @@ footer { color:#8298b2 !important; }
             ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
             ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("VWAP · 10",vwapText,vwap,vwap.direction)}
             ${indicator("ATR · 15 · Volatility only",atrText,atr,"VOLATILITY")}
-          </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Volume ${safe(item.volume_quality||"--")}</p>
+          </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Vol ${safe(item.volume_quality||"--")}</p>
         </div></details>`;
       }
       function renderIndex(name,frames){return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;}
