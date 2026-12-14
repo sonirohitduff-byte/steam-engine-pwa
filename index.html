@@ -80,6 +80,9 @@
 .kmi-expand summary:after { color:#26384d !important; font-weight:900 !important; }
 .kmi-expand.positive summary { background:#dcfce7 !important; }
 .kmi-expand.negative summary { background:#fee2e2 !important; }
+
+    .score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:5px 0 9px}
+    .dis-score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:4px 0 8px}
     .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
     @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal-grid{grid-template-columns:1fr}}
     .additional-info { margin:22px 0; }
@@ -283,6 +286,7 @@ footer { color:#8298b2 !important; }
         return `<article class="dis-card">
           <div class="dis-card-top"><span class="dis-index">${safe(signal.market_index || "Market index")}</span><span class="dis-pill ${directionClass}">${safe(confidence)}</span></div>
           <div class="dis-score-row"><span class="dis-score">${safe(score.toFixed(1))}</span><span class="dis-score-label">/ 100 · ${safe(directionLabel)}</span></div>
+          <p class="dis-score-guide">Confluence Score: 80–100 HIGH · 65–79 MEDIUM · 0–64 LOW (rule-based strength, not win probability)</p>
           <div class="dis-meter"><div class="dis-meter-fill ${directionClass}" style="width:${Math.max(0, Math.min(100, score))}%"></div></div>
           <div class="dis-timeframes">${timeframeHtml}</div>
           <p class="dis-details">${safe(agreement)}</p>
@@ -359,7 +363,9 @@ footer { color:#8298b2 !important; }
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=number(item.weighted_score,1);
         return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
-          <div class="kmi-muted">Directional ${safe(item.directional_points??"--")}/${safe(item.available_directional_max_points??"--")}</div>
+          <div class="kmi-muted">Directional Score /75: ${safe(item.directional_points??"--")}/${safe(item.available_directional_max_points??"--")}</div>
+          <p class="score-guide">Directional reading: +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.</p>
+          <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
           <div class="kmi-indicators">
             ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
             ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("RVOL · 10",rvolText,rvol,"ACTIVITY")}
