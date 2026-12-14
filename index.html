@@ -59,6 +59,18 @@
     .kmi-indicator span{display:block;color:#475569;font-size:.78rem;overflow-wrap:anywhere;margin-top:4px}
     .kmi-tag{display:inline-block;border-radius:999px;padding:3px 7px;background:#f1f5f9;color:#475569;font-size:.68rem;font-weight:700}
     .kmi-tag.positive{background:#dcfce7;color:#166534}.kmi-tag.negative{background:#fee2e2;color:#991b1b}
+
+/* Stronger contrast for the compact timeframe summaries */
+.kmi-expand.positive summary { color:#14532d !important; }
+.kmi-expand.negative summary { color:#7f1d1d !important; }
+.kmi-expand summary > span:first-child { color:#26384d !important; font-weight:800 !important; }
+.kmi-summary-right b { color:#14532d !important; font-weight:900 !important; }
+.kmi-expand.negative .kmi-summary-right b { color:#991b1b !important; }
+.kmi-summary-score { color:#064e3b !important; font-weight:900 !important; }
+.kmi-expand.negative .kmi-summary-score { color:#7f1d1d !important; }
+.kmi-expand summary:after { color:#26384d !important; font-weight:900 !important; }
+.kmi-expand.positive summary { background:#dcfce7 !important; }
+.kmi-expand.negative summary { background:#fee2e2 !important; }
     .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
     @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal-grid{grid-template-columns:1fr}}
     .additional-info { margin:22px 0; }
