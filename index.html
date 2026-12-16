@@ -234,6 +234,7 @@ footer { color:#8298b2 !important; }
     .overview-weighted{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #243951;padding-top:9px;margin-top:9px;color:#9eb2ca;font-size:.78rem}
     .overview-weighted strong{font-size:1.05rem;color:#e7f1ff;font-variant-numeric:tabular-nums}
     .overview-mini-meta{font-size:.7rem;color:#8198b2;margin-top:7px}
+    .overview-threshold{font-size:.68rem;line-height:1.45;color:#8198b2;margin:7px 1px 0}
     .overview-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 0 9px}
     .overview-section-heading h3{margin:0;font-size:.78rem;letter-spacing:.09em;color:#cfe3fa}
     .overview-section-heading>span{font-size:.68rem;color:#8198b2}
@@ -242,12 +243,15 @@ footer { color:#8298b2 !important; }
     .overview-kmi-title{font-size:.72rem;color:#a9bad0}
     .overview-kmi-card strong{display:block;font-size:1.45rem;margin:5px 0;color:#eaf4ff;font-variant-numeric:tabular-nums}
     .overview-kmi-card span{font-size:.7rem;color:#91a4bd}
+    .overview-score-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #2a3c52}
+    .overview-score-line span{font-size:.76rem;color:#a9bad0}
+    .overview-kmi-card .overview-score-line strong{font-size:1.12rem;margin:0;color:#eaf4ff}
+    .overview-score-reading{font-size:.72rem;color:#a9bad0;margin-top:2px}
     .overview-breadth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
     .overview-breadth-grid>div{background:#0c1a2b;border:1px solid #2a4058;border-radius:9px;padding:9px;min-width:0}
     .overview-breadth-grid span{display:block;color:#91a4bd;font-size:.68rem;line-height:1.3}
     .overview-breadth-grid strong{display:block;margin-top:5px;font-size:1.05rem;font-weight:850;color:#e7f1ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .overview-breadth-grid .breadth-up{color:#4ade80}.overview-breadth-grid .breadth-down{color:#fb7185}.overview-breadth-grid .breadth-flat{color:#cbd5e1}
-    .overview-hint{font-size:.7rem;color:#8198b2;margin:10px 0 0}
     .detailed-analysis{margin:0 0 20px;border:1px solid #2a4058}
     .detailed-analysis>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;color:#e7f1ff;font-weight:850}
     .detailed-analysis>summary::-webkit-details-marker{display:none}
@@ -311,20 +315,28 @@ footer { color:#8298b2 !important; }
           <div class="overview-mini-meta" id="overview-sensex-kmi">KMI · Waiting for data</div>
         </article>
       </div>
+      <p class="overview-threshold">Weighted /100: <b>55–100 Positive</b> · 45–54 Neutral · 0–44 Negative. DIS direction follows technical confluence.</p>
 
       <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /75</span></div>
       <div class="overview-kmi-grid">
         <div class="overview-kmi-card">
-          <div class="overview-kmi-title">NIFTY Directional /75</div>
-          <strong id="overview-nifty-directional">--</strong>
+          <div class="overview-kmi-title">NIFTY 50 · KMI SCORES</div>
+          <div class="overview-score-line"><span>Directional /75</span><strong id="overview-nifty-directional">--</strong></div>
+          <div class="overview-score-reading" id="overview-nifty-directional-reading">Waiting for data</div>
+          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-nifty-weighted-kmi">--</strong></div>
+          <div class="overview-score-reading" id="overview-nifty-weighted-reading">Waiting for data</div>
           <span id="overview-nifty-kmi-state">EMA · RSI · ADX</span>
         </div>
         <div class="overview-kmi-card">
-          <div class="overview-kmi-title">SENSEX Directional /75</div>
-          <strong id="overview-sensex-directional">--</strong>
+          <div class="overview-kmi-title">SENSEX · KMI SCORES</div>
+          <div class="overview-score-line"><span>Directional /75</span><strong id="overview-sensex-directional">--</strong></div>
+          <div class="overview-score-reading" id="overview-sensex-directional-reading">Waiting for data</div>
+          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-sensex-weighted-kmi">--</strong></div>
+          <div class="overview-score-reading" id="overview-sensex-weighted-reading">Waiting for data</div>
           <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
         </div>
       </div>
+      <p class="overview-threshold">Directional /75: <b>+8 to +75 Bullish</b> · −7 to +7 Neutral · −8 to −75 Bearish. Weighted /100: 55+ Positive · 45–54 Neutral · 0–44 Negative.</p>
       <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span id="overview-breadth-status">Waiting for live data</span></div>
       <div class="overview-breadth-grid">
         <div><span>Advancing</span><strong class="breadth-up" id="overview-advancing">--</strong></div>
@@ -332,7 +344,7 @@ footer { color:#8298b2 !important; }
         <div><span>Unchanged</span><strong class="breadth-flat" id="overview-unchanged">--</strong></div>
         <div><span>Weighted Change</span><strong id="overview-weighted-change">--</strong></div>
       </div>
-      <p class="overview-hint">Previous Close और Intraday के अलग-अलग आंकड़े नीचे Detailed Analysis में उपलब्ध हैं।</p>
+      <p class="overview-threshold">Breadth: <b>Advancing % अधिक = Bullish</b> · Declining % अधिक = Bearish · बराबर = Neutral.</p>
     </section>
 
     <details class="card detailed-analysis" id="detailed-analysis">
@@ -580,10 +592,19 @@ footer { color:#8298b2 !important; }
             const weighted = document.getElementById(`overview-${key}-weighted`);
             const state = document.getElementById(`overview-${key}-kmi-state`);
             const meta = document.getElementById(`overview-${key}-kmi`);
-            if (directional) directional.textContent = ready && frame.directional_points != null ? `${Number(frame.directional_points) > 0 ? "+" : ""}${number(frame.directional_points,0)}` : "--";
-            if (weighted) weighted.textContent = frame?.weighted_score != null ? number(frame.weighted_score,0) : "--";
+            const directionalReading = document.getElementById(`overview-${key}-directional-reading`);
+            const weightedKmi = document.getElementById(`overview-${key}-weighted-kmi`);
+            const weightedReading = document.getElementById(`overview-${key}-weighted-reading`);
+            const dp = Number(frame?.directional_points), ws = Number(frame?.weighted_score);
+            const directionalReady = ready && frame.directional_points != null && Number.isFinite(dp);
+            const weightedReady = frame?.weighted_score != null && Number.isFinite(ws);
+            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/75` : "--";
+            if (weighted) weighted.textContent = weightedReady ? number(ws,1) : "--";
+            if (weightedKmi) weightedKmi.textContent = weightedReady ? `${number(ws,1)}/100` : "--";
+            if (directionalReading) directionalReading.textContent = !directionalReady ? "Directional score incomplete" : dp >= 30 ? "Strong Bullish" : dp >= 8 ? "Bullish" : dp > -8 ? "Neutral" : dp > -30 ? "Bearish" : "Strong Bearish";
+            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 70 ? "Strong Positive" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : ws >= 30 ? "Negative" : "Strong Negative";
             if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : "KMI incomplete · Check Details";
-            if (meta) meta.textContent = frame?.weighted_score != null ? `KMI 5m · ${number(frame.weighted_score,0)}/100` : "KMI · Waiting for complete data";
+            if (meta) meta.textContent = weightedReady ? `KMI 5m · ${number(ws,1)}/100` : "KMI · Waiting for complete data";
           }
           const available=[nifty,sensex].filter(Boolean).length;
           status.textContent=`API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
