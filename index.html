@@ -180,6 +180,31 @@ footer { color:#8298b2 !important; }
   .prob-pattern-title-wrap h3 { font-size:.9rem; }
 }
 
+
+    /* MARKET BREADTH — isolated styles; existing dashboard sections unchanged */
+    .mb-section{margin:22px 0}
+    .mb-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .mb-subtitle,.mb-muted{color:var(--se-muted);font-size:.88rem}
+    .mb-refresh{border:1px solid #36516f;border-radius:8px;background:#152b43;color:#d9edff;padding:8px 12px;cursor:pointer}
+    .mb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+    .mb-card{border:1px solid #2b405a;border-radius:12px;padding:15px;background:linear-gradient(145deg,#14243a,#0c1a2b);min-width:0}
+    .mb-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .mb-index{font-weight:800;color:#e7f1ff;font-size:1.05rem}
+    .mb-pill{border-radius:999px;padding:4px 9px;font-size:.68rem;font-weight:800;background:#26384d;color:#cbd5e1}
+    .mb-pill.ready{background:#123b2b;color:#86efac}
+    .mb-pill.incomplete{background:#493719;color:#fcd34d}
+    .mb-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+    .mb-metric{border:1px solid #2a4058;border-radius:9px;padding:10px;background:#0c1a2b;min-width:0}
+    .mb-metric:last-child{grid-column:1/-1}
+    .mb-label{font-size:.72rem;color:#9eb2ca;line-height:1.35}
+    .mb-value{font-size:1.28rem;font-weight:850;color:#e7f1ff;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .mb-value.up{color:#4ade80}.mb-value.down{color:#fb7185}.mb-value.flat{color:#cbd5e1}
+    .mb-counts{font-size:.78rem;color:#a9bad0;margin-top:12px;line-height:1.6}
+    .mb-note{font-size:.73rem;color:#91a4bd;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+    .mb-state{border:1px dashed #3a526d;border-radius:10px;padding:16px;color:#a9bad0;margin-top:12px}
+    .mb-error{color:#fda4af}
+    @media(max-width:600px){.mb-grid{grid-template-columns:1fr}.mb-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
   </style>
 </head>
 <body>
@@ -223,6 +248,17 @@ footer { color:#8298b2 !important; }
 <span>These are the dashboard's rule-based interpretation bands, not win probabilities or guaranteed trade signals. RVOL and ATR are context indicators, not directional votes.</span>
       </div>
       <div id="kmi-cards" class="kmi-index-grid"></div>
+    </section>
+
+
+    <section class="card mb-section" id="market-breadth">
+      <div class="mb-heading">
+        <div><h2>Market Breadth</h2><p class="mb-subtitle">NIFTY 50 &amp; SENSEX · Day Opening based constituent analysis</p></div>
+        <button class="mb-refresh" id="mb-refresh" type="button">Refresh</button>
+      </div>
+      <p id="mb-status" class="mb-muted" aria-live="polite">Loading Market Breadth...</p>
+      <div id="mb-cards" class="mb-grid"><div class="mb-state">Waiting for live constituent data...</div></div>
+      <p class="mb-note">Day Change % = (Current Price − Day Open) ÷ Day Open × 100. Unchanged means within ±0.05%. Weighted Day Change uses dated constituent-weight snapshots and is an estimate, not an official live index contribution. This section is informational only and does not change scanner signals or scores.</p>
     </section>
 
     <section class="card" id="probability-analysis">
@@ -393,6 +429,92 @@ footer { color:#8298b2 !important; }
         }catch(error){cards.innerHTML=`<div class="kmi-state kmi-error">DATA UNAVAILABLE: ${safe(error.message)}</div>`;status.textContent="Key Market Indicators API unavailable";status.classList.add("kmi-error");}
       }
       refreshButton.addEventListener("click",load);load();window.setInterval(load,60000);
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/market-breadth";
+      const cards = document.getElementById("mb-cards");
+      const status = document.getElementById("mb-status");
+      const refreshButton = document.getElementById("mb-refresh");
+      if (!cards || !status || !refreshButton) return;
+
+      const safe = value => String(value ?? "--").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+      const number = (value, digits=2) =>
+        Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "--";
+      const signedPct = value => {
+        if (!Number.isFinite(Number(value))) return "--";
+        const n = Number(value);
+        return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+      };
+      const valueClass = value => {
+        const n = Number(value);
+        return !Number.isFinite(n) || Math.abs(n) < 0.00005 ? "flat" : n > 0 ? "up" : "down";
+      };
+
+      function metric(label, value, cls="") {
+        return `<div class="mb-metric"><div class="mb-label">${safe(label)}</div><div class="mb-value ${cls}">${safe(value)}</div></div>`;
+      }
+
+      function renderIndex(name, item) {
+        if (!item || item.status !== "READY") {
+          const missing = Array.isArray(item?.missing_symbols) ? item.missing_symbols.join(", ") : "";
+          return `<article class="mb-card">
+            <div class="mb-card-head"><span class="mb-index">${safe(name)}</span><span class="mb-pill incomplete">DATA INCOMPLETE</span></div>
+            <div class="mb-state">${safe(item?.message || "Live constituent data is unavailable.")}</div>
+            <p class="mb-note">Received ${safe(item?.received_count ?? 0)} / ${safe(item?.constituent_count ?? "--")} · Missing ${safe(item?.missing_count ?? "--")} · Weight coverage ${safe(number(item?.weight_coverage_pct))}%</p>
+            ${missing ? `<p class="mb-note">Missing symbols: ${safe(missing)}</p>` : ""}
+          </article>`;
+        }
+        return `<article class="mb-card">
+          <div class="mb-card-head"><span class="mb-index">${safe(name)}</span><span class="mb-pill ready">LIVE DATA READY</span></div>
+          <div class="mb-metrics">
+            ${metric("Advancing Stocks", `${number(item.advancing_pct)}%`, "up")}
+            ${metric("Declining Stocks", `${number(item.declining_pct)}%`, "down")}
+            ${metric("Unchanged Stocks", `${number(item.unchanged_pct)}%`, "flat")}
+            ${metric("Average Day Change", signedPct(item.average_day_change_pct), valueClass(item.average_day_change_pct))}
+            ${metric("Weighted Day Change", signedPct(item.weighted_day_change_pct), valueClass(item.weighted_day_change_pct))}
+          </div>
+          <p class="mb-counts">Advancing ${safe(item.advancing_count)}/${safe(item.constituent_count)} · Declining ${safe(item.declining_count)}/${safe(item.constituent_count)} · Unchanged ${safe(item.unchanged_count)}/${safe(item.constituent_count)}</p>
+          <p class="mb-note">All ${safe(item.received_count)} constituents received · Weight snapshot ${safe(item.weight_as_of)} · Weight coverage ${safe(number(item.weight_coverage_pct))}%</p>
+          <p class="mb-note">Updated ${safe(item.updated_at_ist || "--")} IST</p>
+        </article>`;
+      }
+
+      let loading = false;
+      async function load() {
+        if (loading) return;
+        loading = true;
+        status.textContent = "Fetching live constituent OHLC data...";
+        status.classList.remove("mb-error");
+        try {
+          const response = await fetch(endpoint, { cache:"no-store", headers:{Accept:"application/json"} });
+          const data = await response.json();
+          if (!response.ok || data.success !== true) {
+            throw new Error(data.message || data.error || `API returned HTTP ${response.status}`);
+          }
+          const indices = data.indices || {};
+          cards.innerHTML = [
+            renderIndex("NIFTY 50", indices["NIFTY 50"]),
+            renderIndex("SENSEX", indices["SENSEX"])
+          ].join("");
+          status.textContent = `Groww live OHLC connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
+        } catch (error) {
+          cards.innerHTML = `<div class="mb-state mb-error">MARKET BREADTH UNAVAILABLE: ${safe(error.message)}</div>`;
+          status.textContent = "Market Breadth API unavailable";
+          status.classList.add("mb-error");
+        } finally {
+          loading = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", load);
+      load();
+      window.setInterval(() => { if (!document.hidden) load(); }, 60000);
     })();
   </script>
 
