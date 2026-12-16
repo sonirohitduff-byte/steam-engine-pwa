@@ -317,11 +317,11 @@ footer { color:#8298b2 !important; }
       </div>
       <p class="overview-threshold">Weighted /100: <b>55–100 Positive</b> · 45–54 Neutral · 0–44 Negative. DIS direction follows technical confluence.</p>
 
-      <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /75</span></div>
+      <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /95</span></div>
       <div class="overview-kmi-grid">
         <div class="overview-kmi-card">
           <div class="overview-kmi-title">NIFTY 50 · KMI SCORES</div>
-          <div class="overview-score-line"><span>Directional /75</span><strong id="overview-nifty-directional">--</strong></div>
+          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-nifty-directional">--</strong></div>
           <div class="overview-score-reading" id="overview-nifty-directional-reading">Waiting for data</div>
           <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-nifty-weighted-kmi">--</strong></div>
           <div class="overview-score-reading" id="overview-nifty-weighted-reading">Waiting for data</div>
@@ -329,14 +329,14 @@ footer { color:#8298b2 !important; }
         </div>
         <div class="overview-kmi-card">
           <div class="overview-kmi-title">SENSEX · KMI SCORES</div>
-          <div class="overview-score-line"><span>Directional /75</span><strong id="overview-sensex-directional">--</strong></div>
+          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-sensex-directional">--</strong></div>
           <div class="overview-score-reading" id="overview-sensex-directional-reading">Waiting for data</div>
           <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-sensex-weighted-kmi">--</strong></div>
           <div class="overview-score-reading" id="overview-sensex-weighted-reading">Waiting for data</div>
           <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
         </div>
       </div>
-      <p class="overview-threshold">Directional /75: <b>+8 to +75 Bullish</b> · −7 to +7 Neutral · −8 to −75 Bearish. Weighted /100: 55+ Positive · 45–54 Neutral · 0–44 Negative.</p>
+      <p class="overview-threshold">Directional /95: <b>+8 to +95 Bullish</b> · −7 to +7 Neutral · −8 to −95 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
       <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span id="overview-breadth-status">Waiting for live data</span></div>
       <div class="overview-breadth-grid">
         <div><span>Advancing</span><strong class="breadth-up" id="overview-advancing">--</strong></div>
@@ -553,7 +553,7 @@ footer { color:#8298b2 !important; }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
         const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},avg=x.average_day_change||{},weighted=x.weighted_day_change||{},atr=x.atr||{};
-        const scoreReady=item.directional_status==="READY"&&item.directional_points!=null&&item.weighted_score!=null;
+        const scoreReady=item.status==="READY"&&item.directional_points!=null&&Number.isFinite(Number(item.directional_points))&&item.weighted_score!=null&&Number.isFinite(Number(item.weighted_score));
         const positive=scoreReady&&Number(item.weighted_score)>=50,overall=scoreReady?(positive?"POSITIVE":"NEGATIVE"):"INCOMPLETE";
         const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
         const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
@@ -562,10 +562,11 @@ footer { color:#8298b2 !important; }
         const weightedText=weighted.value!=null?`${number(weighted.value,3)}% weight-adjusted change`:(weighted.status||"Market Breadth unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=scoreReady?number(item.weighted_score,1):"--";
-        const directionLine=scoreReady?`Directional Score /75: ${number(item.directional_points,1)}/75`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}/55`;
+        const directionalMax=Number(item.directional_max_points||95);
+        const directionLine=scoreReady?`Directional Score /${directionalMax}: ${number(item.directional_points,1)}/${directionalMax}`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}`;
         return `<details class="kmi-expand ${scoreReady?(positive?"positive":"negative"):"waiting"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
           <div class="kmi-muted">${directionLine}</div>
-          <p class="score-guide">Directional reading: +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.</p>
+          <p class="score-guide">Directional reading: +8 to +95 Bullish · −7 to +7 Neutral · −8 to −95 Bearish.</p>
           <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
           <div class="kmi-indicators">
             ${indicator("EMA · 25",emaText,ema,ema.direction)}${indicator("RSI · 15",rsiText,rsi,rsi.direction)}
@@ -587,7 +588,7 @@ footer { color:#8298b2 !important; }
           cards.innerHTML=[renderIndex("NIFTY 50",nifty||{}),renderIndex("SENSEX",sensex||{})].join("");
           for (const [key, indexData] of [["nifty",nifty],["sensex",sensex]]) {
             const frame = indexData?.["5 Minute"] || indexData?.["10 Minute"];
-            const ready = frame?.directional_status === "READY";
+            const ready = frame?.status === "READY" && frame?.directional_points != null && frame?.weighted_score != null;
             const directional = document.getElementById(`overview-${key}-directional`);
             const weighted = document.getElementById(`overview-${key}-weighted`);
             const state = document.getElementById(`overview-${key}-kmi-state`);
@@ -596,13 +597,13 @@ footer { color:#8298b2 !important; }
             const weightedKmi = document.getElementById(`overview-${key}-weighted-kmi`);
             const weightedReading = document.getElementById(`overview-${key}-weighted-reading`);
             const dp = Number(frame?.directional_points), ws = Number(frame?.weighted_score);
-            const directionalReady = ready && frame.directional_points != null && Number.isFinite(dp);
+            const directionalReady = ready && Number.isFinite(dp);
             const weightedReady = frame?.weighted_score != null && Number.isFinite(ws);
-            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/75` : "--";
+            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/${Number(frame.directional_max_points||95)}` : "--";
             if (weighted) weighted.textContent = weightedReady ? number(ws,1) : "--";
             if (weightedKmi) weightedKmi.textContent = weightedReady ? `${number(ws,1)}/100` : "--";
             if (directionalReading) directionalReading.textContent = !directionalReady ? "Directional score incomplete" : dp >= 30 ? "Strong Bullish" : dp >= 8 ? "Bullish" : dp > -8 ? "Neutral" : dp > -30 ? "Bearish" : "Strong Bearish";
-            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 70 ? "Strong Positive" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : ws >= 30 ? "Negative" : "Strong Negative";
+            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : "Negative";
             if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : "KMI incomplete · Check Details";
             if (meta) meta.textContent = weightedReady ? `KMI 5m · ${number(ws,1)}/100` : "KMI · Waiting for complete data";
           }
