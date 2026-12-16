@@ -68,6 +68,7 @@
     .kmi-indicator span{display:block;color:#475569;font-size:.76rem;overflow-wrap:anywhere;margin-top:3px}.kmi-indicator .kmi-points{font-weight:800;color:#24364b}.kmi-meta{font-size:.76rem;margin:8px 0 0}
     .kmi-tag{display:inline-block;border-radius:999px;padding:3px 7px;background:#f1f5f9;color:#475569;font-size:.68rem;font-weight:700}
     .kmi-tag.positive{background:#dcfce7;color:#166534}.kmi-tag.negative{background:#fee2e2;color:#991b1b}
+    .kmi-tag.neutral{background:#fef3c7;color:#92400e}.kmi-tag.unknown{background:#475569;color:#e2e8f0}
 
 /* Stronger contrast for the compact timeframe summaries */
 .kmi-expand.positive summary { color:#14532d !important; }
@@ -81,6 +82,12 @@
 .kmi-expand.positive summary { background:#dcfce7 !important; }
 .kmi-expand.negative summary { background:#fee2e2 !important; }
 
+    .kmi-indicator{border-left-width:4px!important}
+    .kmi-ema{border-left-color:#60a5fa!important}.kmi-rsi{border-left-color:#a78bfa!important}.kmi-adx{border-left-color:#fb923c!important}.kmi-average{border-left-color:#2dd4bf!important}.kmi-weighted{border-left-color:#38bdf8!important}.kmi-atr{border-left-color:#fbbf24!important}
+    .kmi-ema .kmi-indicator-line strong{color:#93c5fd!important}.kmi-rsi .kmi-indicator-line strong{color:#c4b5fd!important}.kmi-adx .kmi-indicator-line strong{color:#fdba74!important}.kmi-average .kmi-indicator-line strong{color:#5eead4!important}.kmi-weighted .kmi-indicator-line strong{color:#7dd3fc!important}.kmi-atr .kmi-indicator-line strong{color:#fcd34d!important}
+    .kmi-score-band{display:inline-block;padding:3px 7px;margin:3px 4px 3px 0;border-radius:6px;font-weight:800;font-size:.69rem}
+    .strong-positive{background:#14532d;color:#bbf7d0}.positive-band{background:#166534;color:#dcfce7}.neutral-band{background:#713f12;color:#fde68a}.negative-band{background:#7f1d1d;color:#fecaca}.strong-negative{background:#881337;color:#fda4af}
+    .kmi-use-guide{margin-top:8px;border-top:1px solid var(--se-line);padding-top:7px;font-size:.76rem;color:var(--se-muted)}.kmi-use-guide summary{cursor:pointer;font-weight:800;color:#dbeafe}.kmi-use-guide ul{padding-left:18px;line-height:1.55}.kmi-use-guide li{margin:4px 0}.kmi-use-guide p{margin:7px 0 0}
     .score-guide{font-size:.72rem;line-height:1.55;color:#64748b;margin:5px 0 9px}.kmi-reference-guide{padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin:8px 0 12px}.kmi-reference-guide strong{color:#334155}.kmi-reference-guide span{display:inline-block;margin-top:4px}
     .dis-score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:4px 0 8px}
     .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
@@ -244,11 +251,24 @@ footer { color:#8298b2 !important; }
       <div class="kmi-heading"><div><h2>Key Market Indicators</h2><p class="kmi-subtitle">NIFTY 50 &amp; SENSEX · 5 and 10 Minute</p></div><button class="kmi-refresh" id="kmi-refresh" type="button">Refresh</button></div>
       <p id="kmi-status" class="kmi-muted" aria-live="polite">Loading key market indicators...</p>
       <div class="score-guide kmi-reference-guide">
-        <strong>Score &amp; indicator reading guide</strong><br>
-        <b>Weighted /100:</b> 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.<br>
-        <b>Directional /75:</b> EMA 25 · RSI 15 · ADX 15 · Average Day Change 10 · Weighted Day Change 10.<br>
-        <b>Reading:</b> +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.<br>
-<span>Average/Weighted Day Change score zero within ±0.05%, then scale to ±10 at ±0.50%. These are rule-based readings, not probabilities. ATR is volatility context only. Incomplete breadth withholds the final score.</span>
+        <strong>Score guide · 0–100</strong><br>
+        <span class="kmi-score-band strong-positive">70–100 · Strong Positive</span>
+        <span class="kmi-score-band positive-band">55–69 · Positive</span>
+        <span class="kmi-score-band neutral-band">45–54 · Neutral</span>
+        <span class="kmi-score-band negative-band">30–44 · Negative</span>
+        <span class="kmi-score-band strong-negative">0–29 · Strong Negative</span>
+        <p class="score-guide"><b>What is counted:</b> EMA 29 · RSI 23 · ADX 23 · Average Day Change 10 · Weighted Day Change 10 = 95 directional points. ATR /15 is volatility context only; it does not decide bullish or bearish direction.</p>
+        <details class="kmi-use-guide"><summary>When to use the score — and when to wait</summary>
+          <ul>
+            <li><b>70–100:</b> Strong positive bias. Look only for a bullish setup if DIS, candle confirmation and nearby support/pivot also agree.</li>
+            <li><b>55–69:</b> Positive bias, but wait for stronger confirmation; do not treat it as an entry by itself.</li>
+            <li><b>45–54:</b> Neutral zone. Usually wait; KMI is not showing a clear directional edge.</li>
+            <li><b>30–44:</b> Negative bias. Avoid fresh bullish trades based on KMI; wait for a separately confirmed bearish setup.</li>
+            <li><b>0–29:</b> Strong negative bias. Consider only a bearish setup when DIS and price action confirm; the score alone is not an entry signal.</li>
+            <li><b>DATA INCOMPLETE / UNKNOWN:</b> Do not rely on the final score. Wait until Market Breadth and both day-change readings are available.</li>
+          </ul>
+          <p class="score-guide"><b>Best practice:</b> Check 5-minute and 10-minute readings together. If they disagree, DIS conflicts, or price is between key levels without a confirmed candle, wait. Never use KMI alone to place a trade. These are rule-based research filters, not probabilities or guaranteed outcomes.</p>
+        </details>
       </div>
       <div id="kmi-cards" class="kmi-index-grid"></div>
     </section>
@@ -395,12 +415,13 @@ footer { color:#8298b2 !important; }
       const safe=v=>String(v??"--").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
       const number=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toFixed(d):"--";
       const formatTime=v=>{if(!v)return "Time unavailable";const d=new Date(v);return Number.isNaN(d.getTime())?safe(v):d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});};
-      const tagClass=(state,direction)=>{const v=String(direction||state||"").toUpperCase();if(["POSITIVE","BULLISH","UP","STRONG_TREND"].includes(v))return "positive";if(["NEGATIVE","BEARISH","DOWN"].includes(v))return "negative";return "";};
+      const tagClass=(state,direction)=>{const v=String(direction||state||"").toUpperCase();if(["POSITIVE","BULLISH","UP","STRONG_TREND"].includes(v))return "positive";if(["NEGATIVE","BEARISH","DOWN"].includes(v))return "negative";if(["NEUTRAL"].includes(v))return "neutral";if(["UNKNOWN","DATA_INCOMPLETE","WAITING_FOR_DATA"].includes(v))return "unknown";return "";};
       function indicator(label,detail,item,direction){
         const state=item?.status||"UNKNOWN";
         const points=item?.points==null?"DATA_INCOMPLETE":`${safe(item.points)}/${safe(item.max_points??"--")}`;
         const shortLabel=label.replace(/ · Volatility only/,"");
-        return `<div class="kmi-indicator kmi-indicator-compact"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
+        const key=label.toLowerCase().startsWith("ema")?"ema":label.toLowerCase().startsWith("rsi")?"rsi":label.toLowerCase().startsWith("adx")?"adx":label.toLowerCase().startsWith("average")?"average":label.toLowerCase().startsWith("weighted")?"weighted":"atr";
+        return `<div class="kmi-indicator kmi-indicator-compact kmi-${key}"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
       }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
