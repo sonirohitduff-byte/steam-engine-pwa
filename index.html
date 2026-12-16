@@ -235,7 +235,7 @@ footer { color:#8298b2 !important; }
       <div class="dis-heading"><div><h2>Directional Intelligence (DIS)</h2><p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p></div><button class="dis-refresh" id="dis-refresh" type="button">Refresh</button></div>
       <p id="dis-status" class="dis-muted" aria-live="polite">Loading directional signals...</p>
       <div id="dis-cards" class="dis-grid"></div>
-      <p class="dis-footnote">Score is a rule-based confluence score, not a probability or a guaranteed prediction. Data refreshes automatically every 60 seconds.</p>
+      <p class="dis-footnote">Score is rule-based, not a probability or guaranteed prediction. Average and Weighted Day Change can adjust DIS confidence by at most 10 points combined; they never reverse the technical direction. Data refreshes automatically every 60 seconds.</p>
     </section>
 
     <section class="card kmi-section" id="key-market-indicators">
@@ -244,8 +244,9 @@ footer { color:#8298b2 !important; }
       <div class="score-guide kmi-reference-guide">
         <strong>Score &amp; indicator reading guide</strong><br>
         <b>Weighted /100:</b> 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.<br>
-        <b>Directional /75:</b> +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.<br>
-<span>These are the dashboard's rule-based interpretation bands, not win probabilities or guaranteed trade signals. RVOL and ATR are context indicators, not directional votes.</span>
+        <b>Directional /75:</b> EMA 25 · RSI 15 · ADX 15 · Average Day Change 10 · Weighted Day Change 10.<br>
+        <b>Reading:</b> +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.<br>
+<span>Average/Weighted Day Change score zero within ±0.05%, then scale to ±10 at ±0.50%. These are rule-based readings, not probabilities. ATR is volatility context only. Incomplete breadth withholds the final score.</span>
       </div>
       <div id="kmi-cards" class="kmi-index-grid"></div>
     </section>
@@ -258,7 +259,7 @@ footer { color:#8298b2 !important; }
       </div>
       <p id="mb-status" class="mb-muted" aria-live="polite">Loading Market Breadth...</p>
       <div id="mb-cards" class="mb-grid"><div class="mb-state">Waiting for live constituent data...</div></div>
-      <p class="mb-note">Day Change % = (Current Price − Day Open) ÷ Day Open × 100. Unchanged means within ±0.05%. Weighted Day Change uses dated constituent-weight snapshots and is an estimate, not an official live index contribution. This section is informational only and does not change scanner signals or scores.</p>
+      <p class="mb-note">Day Change % = (Current Price − Day Open) ÷ Day Open × 100. Unchanged means within ±0.05%. Weighted Day Change uses dated constituent-weight snapshots and is an estimate, not an official live index contribution. These two readings feed the KMI Directional Score and provide a limited DIS confidence adjustment; they do not change candle-pattern alerts or probability outcomes.</p>
     </section>
 
     <section class="card" id="probability-analysis">
@@ -325,6 +326,10 @@ footer { color:#8298b2 !important; }
           ? `<details class="dis-details"><summary>Analysis factors</summary><ul>${reasons.map(reason => `<li>${safe(reason)}</li>`).join("")}</ul></details>`
           : "";
         const agreement = metrics.crossIndexAgreement ? "NIFTY-SENSEX agreement" : metrics.crossIndexConflict ? "NIFTY-SENSEX conflict" : "No cross-index confirmation";
+        const breadth = metrics.marketBreadth || {};
+        const breadthHtml = breadth.status === "READY"
+          ? `<div class="dis-details"><strong>Market Breadth Confirmation</strong><br>Average Day Change: ${safe(Number(breadth.average_day_change_pct).toFixed(2))}% · Weighted Day Change: ${safe(Number(breadth.weighted_day_change_pct).toFixed(2))}%<br>DIS confidence adjustment: ${safe(Number(breadth.confluence_adjustment) > 0 ? "+" + Number(breadth.confluence_adjustment).toFixed(1) : Number(breadth.confluence_adjustment).toFixed(1))} points</div>`
+          : `<div class="dis-details">Market Breadth: ${safe(breadth.status || "DATA_UNAVAILABLE")} · No breadth adjustment applied</div>`;
         return `<article class="dis-card">
           <div class="dis-card-top"><span class="dis-index">${safe(signal.market_index || "Market index")}</span><span class="dis-pill ${directionClass}">${safe(confidence)}</span></div>
           <div class="dis-score-row"><span class="dis-score">${safe(score.toFixed(1))}</span><span class="dis-score-label">/ 100 · ${safe(directionLabel)}</span></div>
@@ -332,6 +337,7 @@ footer { color:#8298b2 !important; }
           <div class="dis-meter"><div class="dis-meter-fill ${directionClass}" style="width:${Math.max(0, Math.min(100, score))}%"></div></div>
           <div class="dis-timeframes">${timeframeHtml}</div>
           <p class="dis-details">${safe(agreement)}</p>
+          ${breadthHtml}
           ${reasonHtml}
           <p class="dis-muted">Signal time: ${formatTime(signal.signal_time)}</p>
         </article>`;
@@ -390,29 +396,34 @@ footer { color:#8298b2 !important; }
       const tagClass=(state,direction)=>{const v=String(direction||state||"").toUpperCase();if(["POSITIVE","BULLISH","UP","STRONG_TREND"].includes(v))return "positive";if(["NEGATIVE","BEARISH","DOWN"].includes(v))return "negative";return "";};
       function indicator(label,detail,item,direction){
         const state=item?.status||"UNKNOWN";
-        const points=`${safe(item?.points??"--")}/${safe(item?.max_points??"--")}`;
+        const points=item?.points==null?"DATA_INCOMPLETE":`${safe(item.points)}/${safe(item.max_points??"--")}`;
         const shortLabel=label.replace(/ · Volatility only/,"");
         return `<div class="kmi-indicator kmi-indicator-compact"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
       }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
-        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},rvol=x.rvol||{},atr=x.atr||{};
-        const positive=Number(item.weighted_score)>=50,overall=positive?"POSITIVE":"NEGATIVE";
+        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},avg=x.average_day_change||{},weighted=x.weighted_day_change||{},atr=x.atr||{};
+        const scoreReady=item.directional_status==="READY"&&item.directional_points!=null&&item.weighted_score!=null;
+        const positive=scoreReady&&Number(item.weighted_score)>=50,overall=scoreReady?(positive?"POSITIVE":"NEGATIVE"):"INCOMPLETE";
         const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
         const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
         const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
-        const rvolText=rvol.value!=null?`${number(rvol.value,2)}x · ${String(rvol.status||"").replaceAll("_"," ")}`:(rvol.status||"RVOL unavailable");
+        const avgText=avg.value!=null?`${number(avg.value,3)}% average constituent change`:(avg.status||"Market Breadth unavailable");
+        const weightedText=weighted.value!=null?`${number(weighted.value,3)}% weight-adjusted change`:(weighted.status||"Market Breadth unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
-        const scoreText=number(item.weighted_score,1);
-        return `<details class="kmi-expand ${positive?"positive":"negative"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
-          <div class="kmi-muted">Directional Score /75: ${safe(item.directional_points??"--")}/${safe(item.available_directional_max_points??"--")}</div>
+        const scoreText=scoreReady?number(item.weighted_score,1):"--";
+        const directionLine=scoreReady?`Directional Score /75: ${number(item.directional_points,1)}/75`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}/55`;
+        return `<details class="kmi-expand ${scoreReady?(positive?"positive":"negative"):"waiting"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
+          <div class="kmi-muted">${directionLine}</div>
           <p class="score-guide">Directional reading: +30 to +75 Strong Bullish · +8 to +29 Bullish · −7 to +7 Neutral · −29 to −8 Bearish · −30 to −75 Strong Bearish.</p>
           <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
           <div class="kmi-indicators">
-            ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
-            ${indicator("ADX · 23",adxText,adx,adx.direction)}${indicator("RVOL · 10",rvolText,rvol,"ACTIVITY")}
-            ${indicator("ATR · 15 · Volatility only",atrText,atr,"VOLATILITY")}
-          </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Vol ${safe(item.volume_quality||"--")}</p>
+            ${indicator("EMA · 25",emaText,ema,ema.direction)}${indicator("RSI · 15",rsiText,rsi,rsi.direction)}
+            ${indicator("ADX · 15",adxText,adx,adx.direction)}
+            ${indicator("Average Day Change · 10",avgText,avg,avg.direction)}
+            ${indicator("Weighted Day Change · 10",weightedText,weighted,weighted.direction)}
+            ${indicator("ATR · Volatility only",atrText,atr,"VOLATILITY")}
+          </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Market Breadth ${safe(item.market_breadth_status||"UNKNOWN")}</p>
         </div></details>`;
       }
       function renderIndex(name,frames){return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;}
