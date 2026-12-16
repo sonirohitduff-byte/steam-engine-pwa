@@ -214,6 +214,58 @@ footer { color:#8298b2 !important; }
     .mb-error{color:#fda4af}
     @media(max-width:600px){.mb-grid{grid-template-columns:1fr}.mb-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+    /* Compact Market Overview */
+    .market-overview{margin:0 0 16px;padding:18px}
+    .overview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .overview-heading h2{margin:0;color:#eaf4ff;letter-spacing:.08em;font-size:1.05rem}
+    .overview-subtitle{margin:4px 0 0;color:#91a4bd;font-size:.72rem;letter-spacing:.08em}
+    .overview-live{display:inline-flex;align-items:center;gap:7px;border:1px solid #14532d;background:#0d2c22;color:#86efac;border-radius:99px;padding:5px 9px;font-size:.68rem;font-weight:800}
+    .overview-live i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+    .overview-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .overview-index-card{border:1px solid #2b405a;border-radius:12px;background:#0c1a2b;padding:14px;min-width:0}
+    .overview-index-card.nifty-accent{border-top:3px solid #38bdf8}
+    .overview-index-card.sensex-accent{border-top:3px solid #a78bfa}
+    .overview-index-name{font-size:.8rem;font-weight:850;letter-spacing:.08em;color:#cfe3fa}
+    .overview-dis-row{display:flex;align-items:center;gap:10px;margin:9px 0 5px;flex-wrap:wrap}
+    .overview-dis-score{font-size:2rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#eaf4ff}
+    .overview-direction{font-size:.75rem;font-weight:850;color:#a9bad0}
+    .overview-direction.bullish{color:#4ade80}.overview-direction.bearish{color:#fb7185}.overview-direction.neutral{color:#fbbf24}
+    .overview-weighted{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #243951;padding-top:9px;margin-top:9px;color:#9eb2ca;font-size:.78rem}
+    .overview-weighted strong{font-size:1.05rem;color:#e7f1ff;font-variant-numeric:tabular-nums}
+    .overview-mini-meta{font-size:.7rem;color:#8198b2;margin-top:7px}
+    .overview-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 0 9px}
+    .overview-section-heading h3{margin:0;font-size:.78rem;letter-spacing:.09em;color:#cfe3fa}
+    .overview-section-heading>span{font-size:.68rem;color:#8198b2}
+    .overview-kmi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .overview-kmi-card{background:#101f32;border:1px solid #34445e;border-radius:10px;padding:11px;min-width:0}
+    .overview-kmi-title{font-size:.72rem;color:#a9bad0}
+    .overview-kmi-card strong{display:block;font-size:1.45rem;margin:5px 0;color:#eaf4ff;font-variant-numeric:tabular-nums}
+    .overview-kmi-card span{font-size:.7rem;color:#91a4bd}
+    .overview-breadth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .overview-breadth-grid>div{background:#0c1a2b;border:1px solid #2a4058;border-radius:9px;padding:9px;min-width:0}
+    .overview-breadth-grid span{display:block;color:#91a4bd;font-size:.68rem;line-height:1.3}
+    .overview-breadth-grid strong{display:block;margin-top:5px;font-size:1.05rem;font-weight:850;color:#e7f1ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .overview-breadth-grid .breadth-up{color:#4ade80}.overview-breadth-grid .breadth-down{color:#fb7185}.overview-breadth-grid .breadth-flat{color:#cbd5e1}
+    .overview-hint{font-size:.7rem;color:#8198b2;margin:10px 0 0}
+    .detailed-analysis{margin:0 0 20px;border:1px solid #2a4058}
+    .detailed-analysis>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;color:#e7f1ff;font-weight:850}
+    .detailed-analysis>summary::-webkit-details-marker{display:none}
+    .detailed-analysis>summary:after{content:"＋";color:#38bdf8;font-size:1.1rem}
+    .detailed-analysis[open]>summary:after{content:"−"}
+    .detailed-analysis>summary span{font-size:.7rem;font-weight:500;color:#91a4bd;text-align:right}
+    .detailed-analysis-body{padding:0 12px 12px;border-top:1px solid #263951}
+    .detailed-analysis-body>.dis-section,.detailed-analysis-body>.kmi-section,.detailed-analysis-body>.mb-section{margin:14px 0}
+    @media(max-width:600px){
+      .market-overview{padding:13px}
+      .overview-index-grid{gap:8px}
+      .overview-index-card{padding:11px}
+      .overview-dis-score{font-size:1.65rem}
+      .overview-breadth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .detailed-analysis>summary{align-items:flex-start;flex-wrap:wrap}
+      .detailed-analysis>summary span{width:100%;text-align:left}
+    }
+
   </style>
 </head>
 <body>
@@ -240,6 +292,52 @@ footer { color:#8298b2 !important; }
       </article>
     </section>
 
+    <section class="card market-overview" id="market-overview">
+      <div class="overview-heading">
+        <div><h2>MARKET OVERVIEW</h2><p class="overview-subtitle">LIVE DATA · NIFTY 50 &amp; SENSEX</p></div>
+        <span class="overview-live"><i></i> LIVE DATA</span>
+      </div>
+      <div class="overview-index-grid">
+        <article class="overview-index-card nifty-accent" id="overview-nifty">
+          <div class="overview-index-name">NIFTY 50</div>
+          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-nifty-dis">--</strong><span class="overview-direction" id="overview-nifty-direction">DIS WAITING</span></div>
+          <div class="overview-weighted">Weighted /100 <strong id="overview-nifty-weighted">--</strong></div>
+          <div class="overview-mini-meta" id="overview-nifty-kmi">KMI · Waiting for data</div>
+        </article>
+        <article class="overview-index-card sensex-accent" id="overview-sensex">
+          <div class="overview-index-name">SENSEX</div>
+          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-sensex-dis">--</strong><span class="overview-direction" id="overview-sensex-direction">DIS WAITING</span></div>
+          <div class="overview-weighted">Weighted /100 <strong id="overview-sensex-weighted">--</strong></div>
+          <div class="overview-mini-meta" id="overview-sensex-kmi">KMI · Waiting for data</div>
+        </article>
+      </div>
+
+      <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /75</span></div>
+      <div class="overview-kmi-grid">
+        <div class="overview-kmi-card">
+          <div class="overview-kmi-title">NIFTY Directional /75</div>
+          <strong id="overview-nifty-directional">--</strong>
+          <span id="overview-nifty-kmi-state">EMA · RSI · ADX</span>
+        </div>
+        <div class="overview-kmi-card">
+          <div class="overview-kmi-title">SENSEX Directional /75</div>
+          <strong id="overview-sensex-directional">--</strong>
+          <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
+        </div>
+      </div>
+      <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span id="overview-breadth-status">Waiting for live data</span></div>
+      <div class="overview-breadth-grid">
+        <div><span>Advancing</span><strong class="breadth-up" id="overview-advancing">--</strong></div>
+        <div><span>Declining</span><strong class="breadth-down" id="overview-declining">--</strong></div>
+        <div><span>Unchanged</span><strong class="breadth-flat" id="overview-unchanged">--</strong></div>
+        <div><span>Weighted Change</span><strong id="overview-weighted-change">--</strong></div>
+      </div>
+      <p class="overview-hint">Previous Close और Intraday के अलग-अलग आंकड़े नीचे Detailed Analysis में उपलब्ध हैं।</p>
+    </section>
+
+    <details class="card detailed-analysis" id="detailed-analysis">
+      <summary>Detailed Analysis <span>DIS · KMI breakdown · Breadth details · Timeframe confluence</span></summary>
+      <div class="detailed-analysis-body">
     <section class="card dis-section" id="directional-intelligence">
       <div class="dis-heading"><div><h2>Directional Intelligence (DIS)</h2><p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p></div><button class="dis-refresh" id="dis-refresh" type="button">Refresh</button></div>
       <p id="dis-status" class="dis-muted" aria-live="polite">Loading directional signals...</p>
@@ -283,6 +381,8 @@ footer { color:#8298b2 !important; }
       <div id="mb-cards" class="mb-grid"><div class="mb-state">Waiting for live constituent data...</div></div>
       <p class="mb-note">Day Change % = (Current Price − Day Open) ÷ Day Open × 100. Unchanged means within ±0.05%. Weighted Day Change uses dated constituent-weight snapshots and is an estimate, not an official live index contribution. These two readings feed the KMI Directional Score and provide a limited DIS confidence adjustment; they do not change candle-pattern alerts or probability outcomes.</p>
     </section>
+      </div>
+    </details>
 
     <section class="card" id="probability-analysis">
       <h2>Probability Analysis</h2><p>Historical Pattern Statistics</p>
@@ -385,6 +485,21 @@ footer { color:#8298b2 !important; }
             if (!latestByIndex.has(key)) latestByIndex.set(key, signal);
           }
           cards.innerHTML = [...latestByIndex.values()].map(renderSignal).join("");
+          const overviewKey = key => String(key || "").toUpperCase().includes("SENSEX") ? "sensex" : "nifty";
+          for (const signal of latestByIndex.values()) {
+            const key = overviewKey(signal.market_index);
+            const metrics = signal.metrics || {};
+            const rawScore = Number(signal.score ?? metrics.score);
+            const direction = String(signal.direction || metrics.direction || "UNKNOWN").toUpperCase();
+            const scoreEl = document.getElementById(`overview-${key}-dis`);
+            const dirEl = document.getElementById(`overview-${key}-direction`);
+            if (scoreEl && Number.isFinite(rawScore)) scoreEl.textContent = `${rawScore > 0 ? "+" : rawScore < 0 ? "−" : ""}${Math.abs(rawScore).toFixed(0)}`;
+            if (dirEl) {
+              const label = direction === "UP" ? "BULLISH" : direction === "DOWN" ? "BEARISH" : direction;
+              dirEl.textContent = `${label} · DIS`;
+              dirEl.className = `overview-direction ${direction === "UP" || direction === "BULLISH" ? "bullish" : direction === "DOWN" || direction === "BEARISH" ? "bearish" : "neutral"}`;
+            }
+          }
           status.textContent = `API connected · ${latestByIndex.size} market signal(s) · Updated ${formatTime(new Date().toISOString())}`;
         } catch (error) {
           cards.innerHTML = `<div class="dis-state dis-error">Could not load DIS data: ${safe(error.message)}. Check the Worker API and browser console.</div>`;
@@ -458,6 +573,18 @@ footer { color:#8298b2 !important; }
           const indices=data.indices||{},normalized=Object.fromEntries(Object.entries(indices).map(([k,v])=>[String(k).trim().toUpperCase(),v]));
           const nifty=normalized["NIFTY 50"]||normalized["NIFTY"]||normalized["NIFTY50"],sensex=normalized["SENSEX"]||normalized["BSE SENSEX"]||normalized["S&P BSE SENSEX"];
           cards.innerHTML=[renderIndex("NIFTY 50",nifty||{}),renderIndex("SENSEX",sensex||{})].join("");
+          for (const [key, indexData] of [["nifty",nifty],["sensex",sensex]]) {
+            const frame = indexData?.["5 Minute"] || indexData?.["10 Minute"];
+            const ready = frame?.directional_status === "READY";
+            const directional = document.getElementById(`overview-${key}-directional`);
+            const weighted = document.getElementById(`overview-${key}-weighted`);
+            const state = document.getElementById(`overview-${key}-kmi-state`);
+            const meta = document.getElementById(`overview-${key}-kmi`);
+            if (directional) directional.textContent = ready && frame.directional_points != null ? `${Number(frame.directional_points) > 0 ? "+" : ""}${number(frame.directional_points,0)}` : "--";
+            if (weighted) weighted.textContent = frame?.weighted_score != null ? number(frame.weighted_score,0) : "--";
+            if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : "KMI incomplete · Check Details";
+            if (meta) meta.textContent = frame?.weighted_score != null ? `KMI 5m · ${number(frame.weighted_score,0)}/100` : "KMI · Waiting for complete data";
+          }
           const available=[nifty,sensex].filter(Boolean).length;
           status.textContent=`API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
         }catch(error){cards.innerHTML=`<div class="kmi-state kmi-error">DATA UNAVAILABLE: ${safe(error.message)}</div>`;status.textContent="Key Market Indicators API unavailable";status.classList.add("kmi-error");}
@@ -545,6 +672,23 @@ footer { color:#8298b2 !important; }
             renderIndex("NIFTY 50", indices["NIFTY 50"]),
             renderIndex("SENSEX", indices["SENSEX"])
           ].join("");
+          const mainBreadth = indices["NIFTY 50"];
+          if (mainBreadth?.status === "READY") {
+            const put = (id, value, suffix="%") => { const el=document.getElementById(id); if(el) el.textContent = `${number(value,0)}${suffix}`; };
+            put("overview-advancing", mainBreadth.intraday_advancing_pct);
+            put("overview-declining", mainBreadth.intraday_declining_pct);
+            put("overview-unchanged", mainBreadth.intraday_unchanged_pct);
+            const weightedEl = document.getElementById("overview-weighted-change");
+            if (weightedEl) {
+              weightedEl.textContent = signedPct(mainBreadth.weighted_intraday_change_pct);
+              weightedEl.style.color = Number(mainBreadth.weighted_intraday_change_pct) > 0 ? "#4ade80" : Number(mainBreadth.weighted_intraday_change_pct) < 0 ? "#fb7185" : "#cbd5e1";
+            }
+            const breadthStatus = document.getElementById("overview-breadth-status");
+            if (breadthStatus) breadthStatus.textContent = `NIFTY · ${mainBreadth.received_count}/${mainBreadth.constituent_count} stocks`;
+          } else {
+            const breadthStatus = document.getElementById("overview-breadth-status");
+            if (breadthStatus) breadthStatus.textContent = "DATA INCOMPLETE";
+          }
           status.textContent = `Groww live Quote connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
         } catch (error) {
           cards.innerHTML = `<div class="mb-state mb-error">MARKET BREADTH UNAVAILABLE: ${safe(error.message)}</div>`;
