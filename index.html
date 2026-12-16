@@ -340,7 +340,7 @@ footer { color:#8298b2 !important; }
           <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
         </div>
       </div>
-      <p class="overview-threshold">Directional /95: <b>+8 to +95 Bullish</b> · −7 to +7 Neutral · −8 to −95 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
+      <p class="overview-threshold">Directional /75: <b>+8 to +75 Bullish</b> · −7 to +7 Neutral · −8 to −75 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
       <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span>Index-wise live constituent analysis</span></div>
       <div class="overview-breadth-index-grid">
         <div class="overview-breadth-card">
@@ -580,11 +580,12 @@ footer { color:#8298b2 !important; }
         const weightedText=weighted.value!=null?`${number(weighted.value,3)}% weight-adjusted change`:(weighted.status||"Market Breadth unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=scoreReady?number(item.weighted_score,1):"--";
-        const directionalMax=Number(item.directional_max_points||95);
-        const directionLine=scoreReady?`Directional Score /${directionalMax}: ${number(item.directional_points,1)}/${directionalMax}`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}`;
+        const directionalMax=75;
+        const directionalScore=scoreReady?(Number(item.directional_points)*directionalMax/95):null;
+        const directionLine=scoreReady?`Directional Score /${directionalMax}: ${number(directionalScore,1)}/${directionalMax}`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}`;
         return `<details class="kmi-expand ${scoreReady?(positive?"positive":"negative"):"waiting"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
           <div class="kmi-muted">${directionLine}</div>
-          <p class="score-guide">Directional reading: +8 to +95 Bullish · −7 to +7 Neutral · −8 to −95 Bearish.</p>
+          <p class="score-guide">Directional reading: +8 to +75 Bullish · −7 to +7 Neutral · −8 to −75 Bearish.</p>
           <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
           <div class="kmi-indicators">
             ${indicator("EMA · 25",emaText,ema,ema.direction)}${indicator("RSI · 15",rsiText,rsi,rsi.direction)}
@@ -614,10 +615,10 @@ footer { color:#8298b2 !important; }
             const directionalReading = document.getElementById(`overview-${key}-directional-reading`);
             const weightedKmi = document.getElementById(`overview-${key}-weighted-kmi`);
             const weightedReading = document.getElementById(`overview-${key}-weighted-reading`);
-            const dp = Number(frame?.directional_points), ws = Number(frame?.weighted_score);
+            const rawDirectional = Number(frame?.directional_points), dp = rawDirectional * 75 / 95, ws = Number(frame?.weighted_score);
             const directionalReady = ready && Number.isFinite(dp);
             const weightedReady = frame?.weighted_score != null && Number.isFinite(ws);
-            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/${Number(frame.directional_max_points||95)}` : "--";
+            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/75` : "--";
             if (weighted) weighted.textContent = weightedReady ? number(ws,1) : "--";
             if (weightedKmi) weightedKmi.textContent = weightedReady ? `${number(ws,1)}/100` : "--";
             if (directionalReading) directionalReading.textContent = !directionalReady ? "Directional score incomplete" : dp >= 30 ? "Strong Bullish" : dp >= 8 ? "Bullish" : dp > -8 ? "Neutral" : dp > -30 ? "Bearish" : "Strong Bearish";
