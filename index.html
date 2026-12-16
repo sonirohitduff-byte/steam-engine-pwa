@@ -182,6 +182,8 @@ footer { color:#8298b2 !important; }
 
 
     /* MARKET BREADTH — isolated styles; existing dashboard sections unchanged */
+    .mb-subheading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 8px;font-size:12px;letter-spacing:.06em;color:var(--text,#e2e8f0)}
+    .mb-subheading span{font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted,#94a3b8)}
     .mb-section{margin:22px 0}
     .mb-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
     .mb-subtitle,.mb-muted{color:var(--se-muted);font-size:.88rem}
@@ -481,16 +483,25 @@ footer { color:#8298b2 !important; }
             ${missing ? `<p class="mb-note">Missing symbols: ${safe(missing)}</p>` : ""}
           </article>`;
         }
+        const previousCloseRows = `
+          ${metric("Advancing vs Previous Close", `${number(item.previous_close_advancing_pct)}%`, "up")}
+          ${metric("Declining vs Previous Close", `${number(item.previous_close_declining_pct)}%`, "down")}
+          ${metric("Unchanged vs Previous Close", `${number(item.previous_close_unchanged_pct)}%`, "flat")}
+          ${metric("Average Change vs Previous Close", signedPct(item.average_previous_close_change_pct), valueClass(item.average_previous_close_change_pct))}
+          ${metric("Weighted Change vs Previous Close", signedPct(item.weighted_previous_close_change_pct), valueClass(item.weighted_previous_close_change_pct))}`;
+        const intradayRows = `
+          ${metric("Advancing Since Open", `${number(item.intraday_advancing_pct)}%`, "up")}
+          ${metric("Declining Since Open", `${number(item.intraday_declining_pct)}%`, "down")}
+          ${metric("Unchanged Since Open", `${number(item.intraday_unchanged_pct)}%`, "flat")}
+          ${metric("Average Intraday Change", signedPct(item.average_intraday_change_pct), valueClass(item.average_intraday_change_pct))}
+          ${metric("Weighted Intraday Change", signedPct(item.weighted_intraday_change_pct), valueClass(item.weighted_intraday_change_pct))}`;
         return `<article class="mb-card">
           <div class="mb-card-head"><span class="mb-index">${safe(name)}</span><span class="mb-pill ready">LIVE DATA READY</span></div>
-          <div class="mb-metrics">
-            ${metric("Advancing Stocks", `${number(item.advancing_pct)}%`, "up")}
-            ${metric("Declining Stocks", `${number(item.declining_pct)}%`, "down")}
-            ${metric("Unchanged Stocks", `${number(item.unchanged_pct)}%`, "flat")}
-            ${metric("Average Day Change", signedPct(item.average_day_change_pct), valueClass(item.average_day_change_pct))}
-            ${metric("Weighted Day Change", signedPct(item.weighted_day_change_pct), valueClass(item.weighted_day_change_pct))}
-          </div>
-          <p class="mb-counts">Advancing ${safe(item.advancing_count)}/${safe(item.constituent_count)} · Declining ${safe(item.declining_count)}/${safe(item.constituent_count)} · Unchanged ${safe(item.unchanged_count)}/${safe(item.constituent_count)}</p>
+          <h4 class="mb-subheading">CHANGE VS PREVIOUS CLOSE <span>Today's overall change</span></h4>
+          <div class="mb-metrics">${previousCloseRows}</div>
+          <h4 class="mb-subheading">INTRADAY CHANGE <span>Today's Open to current price</span></h4>
+          <div class="mb-metrics">${intradayRows}</div>
+          <p class="mb-counts">Previous-close breadth: ${safe(item.previous_close_advancing_count)}/${safe(item.constituent_count)} advancing · ${safe(item.previous_close_declining_count)} declining · ${safe(item.previous_close_unchanged_count)} unchanged</p>
           <p class="mb-note">All ${safe(item.received_count)} constituents received · Weight snapshot ${safe(item.weight_as_of)} · Weight coverage ${safe(number(item.weight_coverage_pct))}%</p>
           <p class="mb-note">Updated ${safe(item.updated_at_ist || "--")} IST</p>
         </article>`;
@@ -513,7 +524,7 @@ footer { color:#8298b2 !important; }
             renderIndex("NIFTY 50", indices["NIFTY 50"]),
             renderIndex("SENSEX", indices["SENSEX"])
           ].join("");
-          status.textContent = `Groww live OHLC connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
+          status.textContent = `Groww live Quote connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
         } catch (error) {
           cards.innerHTML = `<div class="mb-state mb-error">MARKET BREADTH UNAVAILABLE: ${safe(error.message)}</div>`;
           status.textContent = "Market Breadth API unavailable";
