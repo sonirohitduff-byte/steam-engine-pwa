@@ -247,8 +247,11 @@ footer { color:#8298b2 !important; }
     .overview-score-line span{font-size:.76rem;color:#a9bad0}
     .overview-kmi-card .overview-score-line strong{font-size:1.12rem;margin:0;color:#eaf4ff}
     .overview-score-reading{font-size:.72rem;color:#a9bad0;margin-top:2px}
-    .overview-breadth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-    .overview-breadth-grid>div{background:#0c1a2b;border:1px solid #2a4058;border-radius:9px;padding:9px;min-width:0}
+    .overview-breadth-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .overview-breadth-card{background:#101f32;border:1px solid #34445e;border-radius:10px;padding:11px;min-width:0}
+    .overview-breadth-card h4{margin:0 0 9px;color:#cfe3fa;font-size:.74rem;letter-spacing:.06em}
+    .overview-breadth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    .overview-breadth-grid>div{background:#0c1a2b;border:1px solid #2a4058;border-radius:8px;padding:8px;min-width:0}
     .overview-breadth-grid span{display:block;color:#91a4bd;font-size:.68rem;line-height:1.3}
     .overview-breadth-grid strong{display:block;margin-top:5px;font-size:1.05rem;font-weight:850;color:#e7f1ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
     .overview-breadth-grid .breadth-up{color:#4ade80}.overview-breadth-grid .breadth-down{color:#fb7185}.overview-breadth-grid .breadth-flat{color:#cbd5e1}
@@ -265,6 +268,7 @@ footer { color:#8298b2 !important; }
       .overview-index-grid{gap:8px}
       .overview-index-card{padding:11px}
       .overview-dis-score{font-size:1.65rem}
+      .overview-breadth-index-grid{grid-template-columns:1fr}
       .overview-breadth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
       .detailed-analysis>summary{align-items:flex-start;flex-wrap:wrap}
       .detailed-analysis>summary span{width:100%;text-align:left}
@@ -337,12 +341,26 @@ footer { color:#8298b2 !important; }
         </div>
       </div>
       <p class="overview-threshold">Directional /95: <b>+8 to +95 Bullish</b> · −7 to +7 Neutral · −8 to −95 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
-      <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span id="overview-breadth-status">Waiting for live data</span></div>
-      <div class="overview-breadth-grid">
-        <div><span>Advancing</span><strong class="breadth-up" id="overview-advancing">--</strong></div>
-        <div><span>Declining</span><strong class="breadth-down" id="overview-declining">--</strong></div>
-        <div><span>Unchanged</span><strong class="breadth-flat" id="overview-unchanged">--</strong></div>
-        <div><span>Weighted Change</span><strong id="overview-weighted-change">--</strong></div>
+      <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span>Index-wise live constituent analysis</span></div>
+      <div class="overview-breadth-index-grid">
+        <div class="overview-breadth-card">
+          <h4>NIFTY 50 <span id="overview-nifty-breadth-status">Waiting for data</span></h4>
+          <div class="overview-breadth-grid">
+            <div><span>Advancing</span><strong class="breadth-up" id="overview-nifty-advancing">--</strong></div>
+            <div><span>Declining</span><strong class="breadth-down" id="overview-nifty-declining">--</strong></div>
+            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-nifty-unchanged">--</strong></div>
+            <div><span>Weighted Change</span><strong id="overview-nifty-weighted-change">--</strong></div>
+          </div>
+        </div>
+        <div class="overview-breadth-card">
+          <h4>SENSEX <span id="overview-sensex-breadth-status">Waiting for data</span></h4>
+          <div class="overview-breadth-grid">
+            <div><span>Advancing</span><strong class="breadth-up" id="overview-sensex-advancing">--</strong></div>
+            <div><span>Declining</span><strong class="breadth-down" id="overview-sensex-declining">--</strong></div>
+            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-sensex-unchanged">--</strong></div>
+            <div><span>Weighted Change</span><strong id="overview-sensex-weighted-change">--</strong></div>
+          </div>
+        </div>
       </div>
       <p class="overview-threshold">Breadth: <b>Advancing % अधिक = Bullish</b> · Declining % अधिक = Bearish · बराबर = Neutral.</p>
     </section>
@@ -694,23 +712,28 @@ footer { color:#8298b2 !important; }
             renderIndex("NIFTY 50", indices["NIFTY 50"]),
             renderIndex("SENSEX", indices["SENSEX"])
           ].join("");
-          const mainBreadth = indices["NIFTY 50"];
-          if (mainBreadth?.status === "READY") {
-            const put = (id, value, suffix="%") => { const el=document.getElementById(id); if(el) el.textContent = `${number(value,0)}${suffix}`; };
-            put("overview-advancing", mainBreadth.intraday_advancing_pct);
-            put("overview-declining", mainBreadth.intraday_declining_pct);
-            put("overview-unchanged", mainBreadth.intraday_unchanged_pct);
-            const weightedEl = document.getElementById("overview-weighted-change");
-            if (weightedEl) {
-              weightedEl.textContent = signedPct(mainBreadth.weighted_intraday_change_pct);
-              weightedEl.style.color = Number(mainBreadth.weighted_intraday_change_pct) > 0 ? "#4ade80" : Number(mainBreadth.weighted_intraday_change_pct) < 0 ? "#fb7185" : "#cbd5e1";
+          const putBreadth = (prefix, item) => {
+            const statusEl = document.getElementById(`overview-${prefix}-breadth-status`);
+            if (!item || item.status !== "READY") {
+              if (statusEl) statusEl.textContent = "DATA INCOMPLETE";
+              return;
             }
-            const breadthStatus = document.getElementById("overview-breadth-status");
-            if (breadthStatus) breadthStatus.textContent = `NIFTY · ${mainBreadth.received_count}/${mainBreadth.constituent_count} stocks`;
-          } else {
-            const breadthStatus = document.getElementById("overview-breadth-status");
-            if (breadthStatus) breadthStatus.textContent = "DATA INCOMPLETE";
-          }
+            const put = (suffix, value) => {
+              const el = document.getElementById(`overview-${prefix}-${suffix}`);
+              if (el) el.textContent = `${number(value, 2)}%`;
+            };
+            put("advancing", item.intraday_advancing_pct);
+            put("declining", item.intraday_declining_pct);
+            put("unchanged", item.intraday_unchanged_pct);
+            const weightedEl = document.getElementById(`overview-${prefix}-weighted-change`);
+            if (weightedEl) {
+              weightedEl.textContent = signedPct(item.weighted_intraday_change_pct);
+              weightedEl.style.color = Number(item.weighted_intraday_change_pct) > 0 ? "#4ade80" : Number(item.weighted_intraday_change_pct) < 0 ? "#fb7185" : "#cbd5e1";
+            }
+            if (statusEl) statusEl.textContent = `${item.received_count}/${item.constituent_count} stocks`;
+          };
+          putBreadth("nifty", indices["NIFTY 50"]);
+          putBreadth("sensex", indices["SENSEX"]);
           status.textContent = `Groww live Quote connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
         } catch (error) {
           cards.innerHTML = `<div class="mb-state mb-error">MARKET BREADTH UNAVAILABLE: ${safe(error.message)}</div>`;
