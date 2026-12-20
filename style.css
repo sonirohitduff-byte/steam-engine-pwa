@@ -99,3 +99,91 @@ footer { color:#8298b2 !important; }
 .prob-index-section-tag { flex:0 0 auto; padding:6px 10px; border:1px solid #31506d; border-radius:999px; color:#8bd8ff; background:#102b43; font-size:.65rem; font-weight:800; letter-spacing:.6px; }
 .prob-index-section .prob-pattern-list { gap:12px; }
 @media (max-width:640px) { .prob-index-section { padding:10px; border-radius:14px; } .prob-index-section-heading { align-items:flex-start; } .prob-index-section-heading h2 { font-size:1rem; } .prob-index-section-tag { font-size:8px; padding:4px 6px; } }
+
+/* =========================================================
+   STEAM ENGINE — always-visible sticky navigation
+   ========================================================= */
+html { scroll-padding-top: 76px; }
+.se-sticky-nav {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: rgba(7, 17, 31, .96);
+  border-bottom: 1px solid #29415d;
+  box-shadow: 0 8px 22px rgba(0,0,0,.28);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.se-nav-inner {
+  max-width: 1240px;
+  min-height: 58px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.se-nav-brand {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #38bdf8;
+  border-radius: 9px;
+  color: #7dd3fc !important;
+  background: #102b43;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: .5px;
+  text-decoration: none;
+}
+.se-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.se-nav-links::-webkit-scrollbar { display: none; }
+.se-nav-links a {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #b9cbe0 !important;
+  font-size: 12px;
+  font-weight: 750;
+  letter-spacing: .25px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.se-nav-links a:hover, .se-nav-links a:focus-visible {
+  color: #eaf7ff !important;
+  background: #142d47;
+  border-color: #315675;
+  outline: none;
+}
+#top, #nifty-panel, #sensex-panel, #market-overview,
+#detailed-analysis, #probability-analysis, #additional-information {
+  scroll-margin-top: 76px;
+}
+@media (max-width: 640px) {
+  .se-nav-inner { min-height: 54px; padding: 0 10px; gap: 9px; }
+  .se-nav-brand { width: 30px; height: 30px; }
+  .se-nav-links { gap: 3px; }
+  .se-nav-links a { min-height: 34px; padding: 0 10px; font-size: 11px; }
+  html { scroll-padding-top: 66px; }
+  #top, #nifty-panel, #sensex-panel, #market-overview,
+  #detailed-analysis, #probability-analysis, #additional-information {
+    scroll-margin-top: 66px;
+  }
+}
