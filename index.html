@@ -286,7 +286,8 @@ footer { color:#8298b2 !important; }
   .se-tab-panel{display:none;min-height:50vh;animation:seTabIn .16s ease-out}
   .se-tab-panel.active{display:block}
   .se-tab-panel>.market-panel{margin-bottom:16px}
-  .se-tab-panel .market-chart-grid{grid-template-columns:1fr}
+  .se-tab-panel .market-chart-grid{grid-template-columns:1fr 1fr}
+  @media(max-width:850px){.se-tab-panel .market-chart-grid{grid-template-columns:1fr}}
   .se-tab-panel .ifp-section{margin-top:0}
   @keyframes seTabIn{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
   @media(max-width:650px){.se-tab-nav{padding:7px 8px}.se-tab{padding:9px 11px;font-size:12px}}
@@ -300,15 +301,9 @@ footer { color:#8298b2 !important; }
   <nav class="se-sticky-nav se-tab-nav" aria-label="Steam Engine dashboard tabs">
     <div class="se-tab-links" role="tablist" aria-label="Dashboard sections">
       <button class="se-tab active" role="tab" aria-selected="true" data-tab="overview">Overview</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="nifty">NIFTY</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="sensex">SENSEX</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="futures">Futures OI</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="options">Option Chain</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="rvol">RVOL</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="institutional">Institutional</button>
       <button class="se-tab" role="tab" aria-selected="false" data-tab="analysis">Analysis</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="probability">Probability</button>
-      <button class="se-tab" role="tab" aria-selected="false" data-tab="more">More</button>
+      <button class="se-tab" role="tab" aria-selected="false" data-tab="derivatives">Derivatives &amp; Institutional</button>
+      <button class="se-tab" role="tab" aria-selected="false" data-tab="probability">Probability on Candle Pattern</button>
     </div>
   </nav>
 
@@ -872,8 +867,7 @@ footer { color:#8298b2 !important; }
 
 
   <script>
-    // Turn the existing dashboard sections into Cloudflare-style top-tab screens.
-    // Existing element IDs and data-fetching scripts are intentionally preserved.
+    // Four main dashboard screens. Existing IDs and data-fetching scripts stay unchanged.
     (() => {
       const main = document.querySelector('main');
       const nav = document.querySelector('.se-tab-nav');
@@ -884,93 +878,61 @@ footer { color:#8298b2 !important; }
         const panel = document.createElement('section');
         panel.className = 'se-tab-panel';
         panel.dataset.panel = key;
-        panel.setAttribute('role','tabpanel');
-        panel.setAttribute('aria-label',label);
-        main.appendChild(panel); panels.set(key,panel); return panel;
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-label', label);
+        main.appendChild(panel);
+        panels.set(key, panel);
+        return panel;
       };
-      const overview = makePanel('overview','Overview');
-      const nifty = makePanel('nifty','NIFTY');
-      const sensex = makePanel('sensex','SENSEX');
-      const futures = makePanel('futures','Futures OI');
-      const options = makePanel('options','Option Chain');
-      const rvol = makePanel('rvol','RVOL');
-      const institutional = makePanel('institutional','Institutional Footprint');
-      const analysis = makePanel('analysis','Analysis');
-      const probability = makePanel('probability','Probability');
-      const more = makePanel('more','More');
+      const overview = makePanel('overview', 'Overview');
+      const analysis = makePanel('analysis', 'Detailed Analysis');
+      const derivatives = makePanel('derivatives', 'Derivatives and Institutional');
+      const probability = makePanel('probability', 'Probability on Candle Pattern');
 
-      const chartGrid = main.querySelector('.market-chart-grid');
-      if (chartGrid) {
-        const niftyCard = chartGrid.querySelector('#nifty-panel');
-        const sensexCard = chartGrid.querySelector('#sensex-panel');
-        if (niftyCard) nifty.appendChild(niftyCard);
-        if (sensexCard) sensex.appendChild(sensexCard);
-        chartGrid.remove();
-      }
+      // Overview: market overview first, followed by both index charts.
       const overviewSection = main.querySelector('#market-overview');
+      const chartGrid = main.querySelector('.market-chart-grid');
       if (overviewSection) overview.appendChild(overviewSection);
+      if (chartGrid) overview.appendChild(chartGrid);
 
+      // Keep the complete OI / Option Chain / RVOL / Institutional block together.
       const ifp = main.querySelector('#institutional-footprint');
-      if (ifp) {
-        const heading = ifp.querySelector('.ifp-heading');
-        const status = ifp.querySelector('#ifp-status');
-        const classification = ifp.querySelector('#ifp-classification');
-        const grids = [...ifp.querySelectorAll(':scope > .ifp-grid')];
-        const subheads = [...ifp.querySelectorAll(':scope > .ifp-subheading')];
-        const atmLine = ifp.querySelector('#ifp-atm-line');
-        const checks = ifp.querySelector('#ifp-checks');
-        const footnote = ifp.querySelector('.ifp-footnote');
-        if (heading) institutional.appendChild(heading);
-        if (status) institutional.appendChild(status);
-        if (classification) institutional.appendChild(classification);
-        if (grids[0]) {
-          const cards = [...grids[0].children];
-          const futuresGrid = document.createElement('div'); futuresGrid.className='ifp-grid';
-          cards.slice(0,4).forEach(card=>futuresGrid.appendChild(card));
-          if (futuresGrid.children.length) futures.appendChild(futuresGrid);
-          if (cards[5]) { const spotGrid=document.createElement('div'); spotGrid.className='ifp-grid'; spotGrid.appendChild(cards[5]); options.appendChild(spotGrid); }
-          if (cards[4]) { const rvolGrid=document.createElement('div'); rvolGrid.className='ifp-grid'; rvolGrid.appendChild(cards[4]); rvol.appendChild(rvolGrid); }
-        }
-        if (subheads[0]) futures.insertBefore(subheads[0], futures.firstChild);
-        if (subheads[1]) options.appendChild(subheads[1]);
-        if (atmLine) options.appendChild(atmLine);
-        if (grids[1]) options.appendChild(grids[1]);
-        if (subheads[2]) institutional.appendChild(subheads[2]);
-        if (checks) institutional.appendChild(checks);
-        if (footnote) institutional.appendChild(footnote);
-        ifp.remove();
-      }
+      if (ifp) derivatives.appendChild(ifp);
+
+      // Detailed analysis and its supporting information remain together.
       const analysisSection = main.querySelector('#detailed-analysis');
       if (analysisSection) analysis.appendChild(analysisSection);
+      const moreSection = main.querySelector('#additional-information');
+      if (moreSection) analysis.appendChild(moreSection);
+
       const probabilitySection = main.querySelector('#probability-analysis');
       if (probabilitySection) probability.appendChild(probabilitySection);
-      const moreSection = main.querySelector('#additional-information');
-      if (moreSection) more.appendChild(moreSection);
 
-      function activate(key, updateHash=true) {
-        if (!panels.has(key)) key='overview';
+      function activate(key, updateHash = true) {
+        if (!panels.has(key)) key = 'overview';
         tabs.forEach(tab => {
           const active = tab.dataset.tab === key;
-          tab.classList.toggle('active',active);
-          tab.setAttribute('aria-selected',String(active));
+          tab.classList.toggle('active', active);
+          tab.setAttribute('aria-selected', String(active));
           tab.tabIndex = active ? 0 : -1;
         });
-        panels.forEach((panel,name)=>panel.classList.toggle('active',name===key));
-        if (updateHash) history.replaceState(null,'',`#${key}`);
+        panels.forEach((panel, name) => panel.classList.toggle('active', name === key));
+        if (updateHash) history.replaceState(null, '', `#${key}`);
         window.dispatchEvent(new Event('resize'));
-        window.scrollTo({top:0,behavior:'instant'});
+        window.scrollTo({ top: 0, behavior: 'instant' });
       }
-      tabs.forEach((tab,index)=>{
-        tab.addEventListener('click',()=>activate(tab.dataset.tab));
-        tab.addEventListener('keydown',event=>{
-          if(event.key!=='ArrowRight'&&event.key!=='ArrowLeft')return;
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activate(tab.dataset.tab));
+        tab.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
           event.preventDefault();
-          const next=(index+(event.key==='ArrowRight'?1:tabs.length-1))%tabs.length;
-          tabs[next].focus(); tabs[next].click();
+          const next = (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+          tabs[next].focus();
+          tabs[next].click();
         });
       });
-      const initial=(location.hash||'').slice(1);
-      activate(panels.has(initial)?initial:'overview',false);
+      const initial = (location.hash || '').slice(1);
+      activate(panels.has(initial) ? initial : 'overview', false);
     })();
   </script>
 
