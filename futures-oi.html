@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="STEAM ENGINE - NIFTY 50 Market Research Dashboard">
+  <title>STEAM ENGINE</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* DIS section styles are scoped so the existing dashboard CSS stays untouched. */
+    .dis-section { margin: 22px 0; }
+    .dis-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+    .dis-subtitle,.dis-muted { color:#64748b; font-size:.9rem; }
+    .dis-refresh { border:1px solid #cbd5e1; border-radius:8px; background:#fff; padding:8px 12px; cursor:pointer; }
+    .dis-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; margin-top:14px; }
+    .dis-card { border:1px solid #e2e8f0; border-radius:12px; padding:16px; background:#fff; min-width:0; }
+    .dis-card-top { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .dis-index { font-weight:700; font-size:1.05rem; }
+    .dis-pill { border-radius:999px; padding:4px 9px; font-size:.75rem; font-weight:700; background:#f1f5f9; color:#475569; }
+    .dis-pill.bullish { background:#dcfce7; color:#166534; }
+    .dis-pill.bearish { background:#fee2e2; color:#991b1b; }
+    .dis-score-row { display:flex; align-items:baseline; gap:8px; margin:12px 0 4px; }
+    .dis-score { font-size:2rem; font-weight:800; line-height:1.1; }
+    .dis-score-label { color:#64748b; font-size:.85rem; }
+    .dis-meter { height:8px; background:#e2e8f0; border-radius:99px; overflow:hidden; margin:10px 0 14px; }
+    .dis-meter-fill { height:100%; width:0; background:#64748b; border-radius:99px; }
+    .dis-meter-fill.bullish { background:#16a34a; }
+    .dis-meter-fill.bearish { background:#dc2626; }
+    .dis-timeframes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .dis-tf { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:9px; }
+    .dis-tf strong { display:block; font-size:.82rem; }
+    .dis-tf span { color:#475569; font-size:.78rem; }
+    .dis-details { margin-top:12px; font-size:.82rem; color:#475569; }
+    .dis-details summary { cursor:pointer; font-weight:600; }
+    .dis-details ul { padding-left:18px; }
+    .dis-state { border:1px dashed #cbd5e1; border-radius:10px; padding:16px; color:#64748b; margin-top:12px; }
+    .dis-footnote { margin-top:12px; color:#64748b; font-size:.78rem; }
+    .dis-error { color:#b91c1c; }
+
+
+    .kmi-indicators{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:6px}
+    .kmi-indicator-compact{padding:6px 8px}
+    .kmi-indicator-line{display:flex;align-items:center;gap:6px;min-width:0}
+    .kmi-indicator-line strong{font-size:.76rem;white-space:nowrap}
+    .kmi-indicator-line .kmi-tag{margin-left:auto;white-space:nowrap}
+    .kmi-indicator-line .kmi-points{font-size:.73rem;white-space:nowrap}
+    .kmi-indicator-detail{font-size:.72rem;color:var(--se-muted);margin-top:2px;overflow-wrap:anywhere}
+
+    /* KMI expandable indicator details */
+    .kmi-section{margin:22px 0}.kmi-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .kmi-subtitle,.kmi-muted{color:#64748b;font-size:.9rem}.kmi-refresh{border:1px solid #cbd5e1;border-radius:8px;background:#fff;padding:8px 12px;cursor:pointer}
+    .kmi-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+    .kmi-index-card{border:1px solid #e2e8f0;border-radius:12px;padding:14px;min-width:0}.kmi-index-card h3{margin:0 0 12px}
+    .kmi-signal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .kmi-expand{border:1px solid #e2e8f0;border-radius:9px;background:#f8fafc;min-width:0}
+    .kmi-expand summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;font-weight:700}
+    .kmi-expand summary::-webkit-details-marker{display:none}.kmi-expand summary:after{content:"＋";color:#64748b;flex:0 0 auto;margin-left:5px}
+    .kmi-expand[open] summary:after{content:"−"}.kmi-expand.positive summary{background:#dcfce7;color:#166534}
+    .kmi-expand.negative summary{background:#fee2e2;color:#991b1b}.kmi-expand.waiting summary{background:#f1f5f9;color:#64748b}
+    .kmi-summary-right{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-width:0}
+    .kmi-summary-right b{white-space:nowrap}.kmi-summary-score{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .kmi-detail-body{padding:10px;border-top:1px solid #e2e8f0}.kmi-score{font-size:1.35rem;font-weight:800;margin:3px 0}
+    .kmi-indicators{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:7px;margin-top:9px}
+    .kmi-indicator{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:8px;min-width:0}
+    .kmi-indicator strong{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:800}
+    .kmi-indicator span{display:block;color:#475569;font-size:.76rem;overflow-wrap:anywhere;margin-top:3px}.kmi-indicator .kmi-points{font-weight:800;color:#24364b}.kmi-meta{font-size:.76rem;margin:8px 0 0}
+    .kmi-tag{display:inline-block;border-radius:999px;padding:3px 7px;background:#f1f5f9;color:#475569;font-size:.68rem;font-weight:700}
+    .kmi-tag.positive{background:#dcfce7;color:#166534}.kmi-tag.negative{background:#fee2e2;color:#991b1b}
+    .kmi-tag.neutral{background:#fef3c7;color:#92400e}.kmi-tag.unknown{background:#475569;color:#e2e8f0}
+
+/* Stronger contrast for the compact timeframe summaries */
+.kmi-expand.positive summary { color:#14532d !important; }
+.kmi-expand.negative summary { color:#7f1d1d !important; }
+.kmi-expand summary > span:first-child { color:#26384d !important; font-weight:800 !important; }
+.kmi-summary-right b { color:#14532d !important; font-weight:900 !important; }
+.kmi-expand.negative .kmi-summary-right b { color:#991b1b !important; }
+.kmi-summary-score { color:#064e3b !important; font-weight:900 !important; }
+.kmi-expand.negative .kmi-summary-score { color:#7f1d1d !important; }
+.kmi-expand summary:after { color:#26384d !important; font-weight:900 !important; }
+.kmi-expand.positive summary { background:#dcfce7 !important; }
+.kmi-expand.negative summary { background:#fee2e2 !important; }
+
+    .kmi-indicator{border-left-width:4px!important}
+    .kmi-ema{border-left-color:#60a5fa!important}.kmi-rsi{border-left-color:#a78bfa!important}.kmi-adx{border-left-color:#fb923c!important}.kmi-average{border-left-color:#2dd4bf!important}.kmi-weighted{border-left-color:#38bdf8!important}.kmi-atr{border-left-color:#fbbf24!important}
+    .kmi-ema .kmi-indicator-line strong{color:#93c5fd!important}.kmi-rsi .kmi-indicator-line strong{color:#c4b5fd!important}.kmi-adx .kmi-indicator-line strong{color:#fdba74!important}.kmi-average .kmi-indicator-line strong{color:#5eead4!important}.kmi-weighted .kmi-indicator-line strong{color:#7dd3fc!important}.kmi-atr .kmi-indicator-line strong{color:#fcd34d!important}
+    .kmi-score-band{display:inline-block;padding:3px 7px;margin:3px 4px 3px 0;border-radius:6px;font-weight:800;font-size:.69rem}
+    .strong-positive{background:#14532d;color:#bbf7d0}.positive-band{background:#166534;color:#dcfce7}.neutral-band{background:#713f12;color:#fde68a}.negative-band{background:#7f1d1d;color:#fecaca}.strong-negative{background:#881337;color:#fda4af}
+    .kmi-use-guide{margin-top:8px;border-top:1px solid var(--se-line);padding-top:7px;font-size:.76rem;color:var(--se-muted)}.kmi-use-guide summary{cursor:pointer;font-weight:800;color:#dbeafe}.kmi-use-guide ul{padding-left:18px;line-height:1.55}.kmi-use-guide li{margin:4px 0}.kmi-use-guide p{margin:7px 0 0}
+    .score-guide{font-size:.72rem;line-height:1.55;color:#64748b;margin:5px 0 9px}.kmi-reference-guide{padding:8px 10px;border:1px solid #e2e8f0;border-radius:8px;margin:8px 0 12px}.kmi-reference-guide strong{color:#334155}.kmi-reference-guide span{display:inline-block;margin-top:4px}
+    .dis-score-guide{font-size:.72rem;line-height:1.45;color:#64748b;margin:4px 0 8px}
+    .kmi-state{padding:12px;color:#64748b}.kmi-error{color:#b91c1c}
+    @media(max-width:600px){.kmi-index-grid{grid-template-columns:1fr}.kmi-signal-grid{grid-template-columns:1fr}}
+    .additional-info { margin:22px 0; }
+    .additional-info > summary { cursor:pointer; font-weight:700; font-size:1.02rem; }
+    .additional-note { color:#64748b; font-size:.82rem; margin:10px 0 14px; }
+    .additional-info .dashboard { margin:12px 0 18px; }
+    #probability-table, #history-data, #candle-data { overflow-x:auto; }
+    #probability-table table, #history-data table, #candle-data table { width:100%; border-collapse:collapse; }
+    #probability-table th, #probability-table td, #history-data th, #history-data td, #candle-data th, #candle-data td { padding:8px; border-bottom:1px solid #e2e8f0; white-space:nowrap; text-align:left; }
+
+
+    .market-chart-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:0 0 22px}
+    .market-panel{min-width:0;padding:18px}
+    .market-panel-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    .market-panel-heading h2{margin:0}
+    .market-status{font-size:.75rem;color:#a16207;background:#fef3c7;padding:5px 8px;border-radius:20px}
+    .market-price{font-size:2rem;font-weight:800;color:#1e293b;margin-top:12px}
+    .market-caption,.chart-foot,.muted-line{color:#64748b;font-size:.8rem}
+    .chart-wrap{height:250px;width:100%;margin-top:12px;position:relative}
+    .chart-wrap canvas{width:100%;height:100%;display:block}
+    .chart-foot{margin:8px 0 0}
+    @media(max-width:700px){.market-chart-grid{grid-template-columns:1fr}.chart-wrap{height:220px}}
+    .additional-info{margin:22px 0}.additional-info>summary{cursor:pointer;font-weight:800;font-size:1.05rem;padding:4px}
+    .additional-note{color:#64748b;font-size:.82rem;margin:10px 0 14px}
+    .additional-info .dashboard{margin:12px 0 18px}
+    #probability-table,#history-data,#nifty-candle-data,#sensex-candle-data{overflow-x:auto}
+    #probability-table table,#history-data table,#nifty-candle-data table,#sensex-candle-data table{width:100%;border-collapse:collapse}
+    #probability-table th,#probability-table td,#history-data th,#history-data td,#nifty-candle-data th,#nifty-candle-data td,#sensex-candle-data th,#sensex-candle-data td{padding:8px;border-bottom:1px solid #e2e8f0;white-space:nowrap;text-align:left}
+
+  /* =========================================================
+   STEAM ENGINE — premium trading dashboard theme
+   ========================================================= */
+:root { color-scheme: dark; --se-bg:#07111f; --se-panel:#101e31; --se-panel-2:#14243a; --se-line:#263951; --se-text:#e7eef8; --se-muted:#91a4bd; --se-blue:#38bdf8; --se-green:#22c55e; --se-red:#fb7185; }
+html { background:var(--se-bg); }
+body { background:radial-gradient(ellipse at 12% 0%, #142c49 0%, #091626 42%, #060d18 100%) !important; color:var(--se-text) !important; }
+header { background:linear-gradient(115deg,#0d1b2d,#132b46 65%,#0c1a2b) !important; border-bottom:1px solid #29415d !important; box-shadow:0 8px 30px rgba(0,0,0,.22); }
+header h1 { color:#f3f8ff !important; letter-spacing:3px !important; }
+header h1::before { content:"▰ "; color:var(--se-blue); }
+header p { color:#a8bdd5 !important; }
+main { max-width:1240px !important; }
+.card, .market-panel { background:linear-gradient(145deg,rgba(18,34,54,.98),rgba(12,25,42,.98)) !important; border:1px solid var(--se-line) !important; box-shadow:0 12px 30px rgba(0,0,0,.18) !important; color:var(--se-text) !important; }
+.card h2,.card h3,.market-panel h2 { color:#e7f1ff !important; }
+.card p,.market-caption,.chart-foot,.muted-line { color:var(--se-muted) !important; }
+.card span { color:#b6c7dc; }
+.market-price { color:#f1f7ff !important; }
+.market-status { background:#352d18 !important; color:#fbbf24 !important; }
+#market-status { background:#352d18 !important; color:#fbbf24 !important; }
+.dis-card,.kmi-index-card { background:#14243a !important; border-color:#2b405a !important; color:var(--se-text); }
+.dis-subtitle,.dis-muted,.kmi-subtitle,.kmi-muted { color:var(--se-muted) !important; }
+.dis-tf,.kmi-expand,.kmi-indicator { background:#0c1a2b !important; border-color:#2a3d55 !important; color:var(--se-text); }
+.kmi-indicator span { color:#a9bad0 !important; }
+.dis-refresh,.kmi-refresh { background:#152b43 !important; border-color:#36516f !important; color:#d9edff !important; }
+.dis-refresh:hover,.kmi-refresh:hover { background:#1d3a59 !important; }
+.additional-info { color:var(--se-text); }
+.additional-info > summary { color:#e7f1ff; }
+.additional-note { color:var(--se-muted) !important; }
+#history-data table,#candle-data table,#nifty-candle-data table,#sensex-candle-data table { background:#0d1b2c !important; color:var(--se-text); }
+#history-data th,#candle-data th,#nifty-candle-data th,#sensex-candle-data th { background:#1a3049 !important; color:#dcecff !important; border-color:#2b4058 !important; }
+#history-data td,#candle-data td,#nifty-candle-data td,#sensex-candle-data td { color:#c1d0e2 !important; border-color:#22364d !important; }
+#history-data tr:nth-child(even),#candle-data tr:nth-child(even) { background:#112238 !important; }
+footer { color:#8298b2 !important; }
+
+/* Pattern-wise probability cards */
+#probability-analysis { overflow:hidden; }
+#probability-analysis > h2 { display:flex; align-items:center; gap:10px; }
+#probability-analysis > h2::before { content:"◈"; color:var(--se-blue); font-size:1.25em; }
+#probability-status { color:#9eb2ca !important; }
+#probability-table { overflow:visible !important; margin-top:18px !important; }
+.prob-pattern-list { display:grid; grid-template-columns:1fr; gap:16px; }
+.prob-pattern-card { min-width:0; overflow:hidden; border:1px solid #2a405b; border-radius:14px; background:linear-gradient(145deg,#12243a,#0c1a2c); box-shadow:0 8px 22px rgba(0,0,0,.16); }
+.prob-pattern-heading { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:16px 18px; border-bottom:1px solid #2a405b; background:linear-gradient(90deg,rgba(56,189,248,.09),transparent 70%); }
+.prob-pattern-title-wrap { display:flex; align-items:center; gap:14px; min-width:0; }
+.prob-pattern-title-wrap h3 { margin:0; color:#f0f7ff !important; font-size:1rem; font-weight:750; }
+.prob-pattern-title-wrap p { margin:3px 0 0 !important; color:#91a6bf !important; font-size:.78rem !important; }
+.pattern-candle { width:78px; height:42px; flex:0 0 auto; padding:4px; border:1px solid #34516e; border-radius:9px; background:#0a1727; color:#45d49a; }
+.prob-pattern-badge { flex:0 0 auto; border:1px solid #31506d; border-radius:999px; padding:5px 9px; color:#8bd8ff; background:#102b43; font-size:.65rem; font-weight:800; letter-spacing:.7px; }
+.prob-table-scroll { width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+.prob-pattern-table { width:100%; min-width:1000px; border-collapse:collapse; font-size:12px; }
+.prob-pattern-table th { padding:11px 12px; background:#172c44; color:#bcd0e6; text-align:left; white-space:nowrap; font-size:10px; letter-spacing:.45px; text-transform:uppercase; border-bottom:1px solid #304761; }
+.prob-pattern-table td { padding:12px; border-bottom:1px solid #20364e; color:#d2deec; white-space:nowrap; }
+.prob-pattern-table tbody tr:nth-child(even) { background:rgba(30,52,77,.36); }
+.prob-pattern-table tbody tr:hover { background:rgba(56,189,248,.08); }
+.prob-index { color:#e6f3ff; font-weight:750; }
+.prob-pattern-table .up-cell { color:#4ade80; font-weight:750; }
+.prob-pattern-table .down-cell { color:#fb7185; font-weight:750; }
+.prob-pattern-table .accuracy-cell { color:#67e8a5; font-weight:750; }
+.prob-pattern-table .pending-cell { color:#fbbf24; font-weight:700; }
+.evidence-chip { display:inline-block; border:1px solid #344b64; border-radius:6px; padding:3px 7px; color:#a9bfd8; background:#15283e; font-size:10px; }
+.prob-empty { border:1px dashed #3a526d; border-radius:12px; padding:22px; color:#a5b8ce; text-align:center; background:#0e1d30; }
+@media(max-width:600px) {
+  .prob-pattern-heading { align-items:flex-start; padding:13px; }
+  .prob-pattern-title-wrap { gap:10px; }
+  .pattern-candle { width:64px; height:38px; }
+  .prob-pattern-badge { font-size:9px; padding:4px 6px; }
+  .prob-pattern-title-wrap h3 { font-size:.9rem; }
+}
+
+
+    /* MARKET BREADTH — isolated styles; existing dashboard sections unchanged */
+    .mb-subheading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:16px 0 8px;font-size:12px;letter-spacing:.06em;color:var(--text,#e2e8f0)}
+    .mb-subheading span{font-size:11px;font-weight:400;letter-spacing:0;color:var(--muted,#94a3b8)}
+    .mb-section{margin:22px 0}
+    .mb-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .mb-subtitle,.mb-muted{color:var(--se-muted);font-size:.88rem}
+    .mb-refresh{border:1px solid #36516f;border-radius:8px;background:#152b43;color:#d9edff;padding:8px 12px;cursor:pointer}
+    .mb-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:14px}
+    .mb-card{border:1px solid #2b405a;border-radius:12px;padding:15px;background:linear-gradient(145deg,#14243a,#0c1a2b);min-width:0}
+    .mb-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .mb-index{font-weight:800;color:#e7f1ff;font-size:1.05rem}
+    .mb-pill{border-radius:999px;padding:4px 9px;font-size:.68rem;font-weight:800;background:#26384d;color:#cbd5e1}
+    .mb-pill.ready{background:#123b2b;color:#86efac}
+    .mb-pill.incomplete{background:#493719;color:#fcd34d}
+    .mb-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+    .mb-metric{border:1px solid #2a4058;border-radius:9px;padding:10px;background:#0c1a2b;min-width:0}
+    .mb-metric:last-child{grid-column:1/-1}
+    .mb-label{font-size:.72rem;color:#9eb2ca;line-height:1.35}
+    .mb-value{font-size:1.28rem;font-weight:850;color:#e7f1ff;margin-top:4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .mb-value.up{color:#4ade80}.mb-value.down{color:#fb7185}.mb-value.flat{color:#cbd5e1}
+    .mb-counts{font-size:.78rem;color:#a9bad0;margin-top:12px;line-height:1.6}
+    .mb-note{font-size:.73rem;color:#91a4bd;margin-top:10px;line-height:1.5;overflow-wrap:anywhere}
+    .mb-state{border:1px dashed #3a526d;border-radius:10px;padding:16px;color:#a9bad0;margin-top:12px}
+    .mb-error{color:#fda4af}
+    @media(max-width:600px){.mb-grid{grid-template-columns:1fr}.mb-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+    /* Compact Market Overview */
+    .market-overview{margin:0 0 16px;padding:18px}
+    .overview-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+    .overview-heading h2{margin:0;color:#eaf4ff;letter-spacing:.08em;font-size:1.05rem}
+    .overview-subtitle{margin:4px 0 0;color:#91a4bd;font-size:.72rem;letter-spacing:.08em}
+    .overview-live{display:inline-flex;align-items:center;gap:7px;border:1px solid #14532d;background:#0d2c22;color:#86efac;border-radius:99px;padding:5px 9px;font-size:.68rem;font-weight:800}
+    .overview-live i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 8px #4ade80}
+    .overview-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .overview-index-card{border:1px solid #2b405a;border-radius:12px;background:#0c1a2b;padding:14px;min-width:0}
+    .overview-index-card.nifty-accent{border-top:3px solid #38bdf8}
+    .overview-index-card.sensex-accent{border-top:3px solid #a78bfa}
+    .overview-index-name{font-size:.8rem;font-weight:850;letter-spacing:.08em;color:#cfe3fa}
+    .overview-dis-row{display:flex;align-items:center;gap:10px;margin:9px 0 5px;flex-wrap:wrap}
+    .overview-dis-score{font-size:2rem;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;color:#eaf4ff}
+    .overview-direction{font-size:.75rem;font-weight:850;color:#a9bad0}
+    .overview-direction.bullish{color:#4ade80}.overview-direction.bearish{color:#fb7185}.overview-direction.neutral{color:#fbbf24}
+    .overview-weighted{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #243951;padding-top:9px;margin-top:9px;color:#9eb2ca;font-size:.78rem}
+    .overview-weighted strong{font-size:1.05rem;color:#e7f1ff;font-variant-numeric:tabular-nums}
+    .overview-mini-meta{font-size:.7rem;color:#8198b2;margin-top:7px}
+    .overview-threshold{font-size:.68rem;line-height:1.45;color:#8198b2;margin:7px 1px 0}
+    .overview-section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 0 9px}
+    .overview-section-heading h3{margin:0;font-size:.78rem;letter-spacing:.09em;color:#cfe3fa}
+    .overview-section-heading>span{font-size:.68rem;color:#8198b2}
+    .overview-kmi-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .overview-kmi-card{background:#101f32;border:1px solid #34445e;border-radius:10px;padding:11px;min-width:0}
+    .overview-kmi-title{font-size:.72rem;color:#a9bad0}
+    .overview-kmi-card strong{display:block;font-size:1.45rem;margin:5px 0;color:#eaf4ff;font-variant-numeric:tabular-nums}
+    .overview-kmi-card span{font-size:.7rem;color:#91a4bd}
+    .overview-score-line{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;padding-top:7px;border-top:1px solid #2a3c52}
+    .overview-score-line span{font-size:.76rem;color:#a9bad0}
+    .overview-kmi-card .overview-score-line strong{font-size:1.12rem;margin:0;color:#eaf4ff}
+    .overview-score-reading{font-size:.72rem;color:#a9bad0;margin-top:2px}
+    .overview-breadth-index-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .overview-breadth-card{background:#101f32;border:1px solid #34445e;border-radius:10px;padding:11px;min-width:0}
+    .overview-breadth-card h4{margin:0 0 9px;color:#cfe3fa;font-size:.74rem;letter-spacing:.06em}
+    .overview-breadth-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+    .overview-breadth-grid>div{background:#0c1a2b;border:1px solid #2a4058;border-radius:8px;padding:8px;min-width:0}
+    .overview-breadth-grid span{display:block;color:#91a4bd;font-size:.68rem;line-height:1.3}
+    .overview-breadth-grid strong{display:block;margin-top:5px;font-size:1.05rem;font-weight:850;color:#e7f1ff;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+    .overview-breadth-grid .breadth-up{color:#4ade80}.overview-breadth-grid .breadth-down{color:#fb7185}.overview-breadth-grid .breadth-flat{color:#cbd5e1}
+    .detailed-analysis{margin:0 0 20px;border:1px solid #2a4058}
+    .detailed-analysis>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 15px;color:#e7f1ff;font-weight:850}
+    .detailed-analysis>summary::-webkit-details-marker{display:none}
+    .detailed-analysis>summary:after{content:"＋";color:#38bdf8;font-size:1.1rem}
+    .detailed-analysis[open]>summary:after{content:"−"}
+    .detailed-analysis>summary span{font-size:.7rem;font-weight:500;color:#91a4bd;text-align:right}
+    .detailed-analysis-body{padding:0 12px 12px;border-top:1px solid #263951}
+    .detailed-analysis-body>.dis-section,.detailed-analysis-body>.kmi-section,.detailed-analysis-body>.mb-section{margin:14px 0}
+    @media(max-width:600px){
+      .market-overview{padding:13px}
+      .overview-index-grid{gap:8px}
+      .overview-index-card{padding:11px}
+      .overview-dis-score{font-size:1.65rem}
+      .overview-breadth-index-grid{grid-template-columns:1fr}
+      .overview-breadth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .detailed-analysis>summary{align-items:flex-start;flex-wrap:wrap}
+      .detailed-analysis>summary span{width:100%;text-align:left}
+    }
+
+  </style>
+  <link rel="stylesheet" href="pages.css">
+</head>
+<body data-page="futures">
+  <header id="top">
+    <h1>STEAM ENGINE</h1>
+    <p>NIFTY 50 Research &amp; Alert System</p>
+  </header>
+  <nav class="se-sticky-nav" aria-label="Dashboard navigation">
+  <div class="se-nav-inner">
+    <a class="se-nav-brand" href="index.html" aria-label="STEAM ENGINE home">SE</a>
+    <div class="se-nav-links">
+      <a href="index.html">Home</a><a href="nifty.html">NIFTY</a><a href="sensex.html">SENSEX</a>
+      <a href="overview.html">Overview</a><a href="futures-oi.html" aria-current="page">Futures OI</a>
+      <a href="option-chain.html">Option Chain</a><a href="rvol.html">RVOL</a>
+      <a href="institutional-footprint.html">Institutional</a><a href="analysis.html">Analysis</a>
+      <a href="probability.html">Probability</a><a href="more.html">More</a>
+    </div>
+  </div>
+</nav>
+
+
+  <main>
+    <section class="market-chart-grid" aria-label="NIFTY and SENSEX market charts">
+      <article class="market-panel card" id="nifty-panel">
+        <div class="market-panel-heading"><h2>NIFTY 50</h2><span id="nifty-status" class="market-status">Connecting...</span></div>
+        <div class="market-price" id="nifty-price">--</div>
+        <p class="market-caption">Latest stored 5-minute candle close · Not a live tick price</p>
+        <div class="chart-wrap"><canvas id="nifty-chart" aria-label="NIFTY 50 five-minute candlestick chart"></canvas></div>
+        <p class="chart-foot" id="nifty-chart-time">Waiting for stored candles...</p>
+      </article>
+      <article class="market-panel card" id="sensex-panel">
+        <div class="market-panel-heading"><h2>SENSEX</h2><span id="sensex-status" class="market-status">Connecting...</span></div>
+        <div class="market-price" id="sensex-price">--</div>
+        <p class="market-caption">Latest stored 5-minute candle close · Not a live tick price</p>
+        <div class="chart-wrap"><canvas id="sensex-chart" aria-label="SENSEX five-minute candlestick chart"></canvas></div>
+        <p class="chart-foot" id="sensex-chart-time">Waiting for stored candles...</p>
+      </article>
+    </section>
+
+    <section class="card market-overview" id="market-overview">
+      <div class="overview-heading">
+        <div><h2>MARKET OVERVIEW</h2><p class="overview-subtitle">LIVE DATA · NIFTY 50 &amp; SENSEX</p></div>
+        <span class="overview-live"><i></i> LIVE DATA</span>
+      </div>
+      <div class="overview-index-grid">
+        <article class="overview-index-card nifty-accent" id="overview-nifty">
+          <div class="overview-index-name">NIFTY 50</div>
+          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-nifty-dis">--</strong><span class="overview-direction" id="overview-nifty-direction">DIS WAITING</span></div>
+          <div class="overview-weighted">Weighted /100 <strong id="overview-nifty-weighted">--</strong></div>
+          <div class="overview-mini-meta" id="overview-nifty-kmi">KMI · Waiting for data</div>
+        </article>
+        <article class="overview-index-card sensex-accent" id="overview-sensex">
+          <div class="overview-index-name">SENSEX</div>
+          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-sensex-dis">--</strong><span class="overview-direction" id="overview-sensex-direction">DIS WAITING</span></div>
+          <div class="overview-weighted">Weighted /100 <strong id="overview-sensex-weighted">--</strong></div>
+          <div class="overview-mini-meta" id="overview-sensex-kmi">KMI · Waiting for data</div>
+        </article>
+      </div>
+      <p class="overview-threshold">Weighted /100: <b>55–100 Positive</b> · 45–54 Neutral · 0–44 Negative. DIS direction follows technical confluence.</p>
+
+      <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /95</span></div>
+      <div class="overview-kmi-grid">
+        <div class="overview-kmi-card">
+          <div class="overview-kmi-title">NIFTY 50 · KMI SCORES</div>
+          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-nifty-directional">--</strong></div>
+          <div class="overview-score-reading" id="overview-nifty-directional-reading">Waiting for data</div>
+          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-nifty-weighted-kmi">--</strong></div>
+          <div class="overview-score-reading" id="overview-nifty-weighted-reading">Waiting for data</div>
+          <span id="overview-nifty-kmi-state">EMA · RSI · ADX</span>
+        </div>
+        <div class="overview-kmi-card">
+          <div class="overview-kmi-title">SENSEX · KMI SCORES</div>
+          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-sensex-directional">--</strong></div>
+          <div class="overview-score-reading" id="overview-sensex-directional-reading">Waiting for data</div>
+          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-sensex-weighted-kmi">--</strong></div>
+          <div class="overview-score-reading" id="overview-sensex-weighted-reading">Waiting for data</div>
+          <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
+        </div>
+      </div>
+      <p class="overview-threshold">Directional /75: <b>+8 to +75 Bullish</b> · −7 to +7 Neutral · −8 to −75 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
+      <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span>Index-wise live constituent analysis</span></div>
+      <div class="overview-breadth-index-grid">
+        <div class="overview-breadth-card">
+          <h4>NIFTY 50 <span id="overview-nifty-breadth-status">Waiting for data</span></h4>
+          <div class="overview-breadth-grid">
+            <div><span>Advancing</span><strong class="breadth-up" id="overview-nifty-advancing">--</strong></div>
+            <div><span>Declining</span><strong class="breadth-down" id="overview-nifty-declining">--</strong></div>
+            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-nifty-unchanged">--</strong></div>
+            <div><span>Weighted Change</span><strong id="overview-nifty-weighted-change">--</strong></div>
+          </div>
+        </div>
+        <div class="overview-breadth-card">
+          <h4>SENSEX <span id="overview-sensex-breadth-status">Waiting for data</span></h4>
+          <div class="overview-breadth-grid">
+            <div><span>Advancing</span><strong class="breadth-up" id="overview-sensex-advancing">--</strong></div>
+            <div><span>Declining</span><strong class="breadth-down" id="overview-sensex-declining">--</strong></div>
+            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-sensex-unchanged">--</strong></div>
+            <div><span>Weighted Change</span><strong id="overview-sensex-weighted-change">--</strong></div>
+          </div>
+        </div>
+      </div>
+      <p class="overview-threshold">Breadth: <b>Advancing % अधिक = Bullish</b> · Declining % अधिक = Bearish · बराबर = Neutral.</p>
+    </section>
+
+    <section class="card ifp-section" id="institutional-footprint">
+      <div class="ifp-heading">
+        <div><h2>OI &amp; INSTITUTIONAL FOOTPRINT</h2><p class="ifp-subtitle">NIFTY Futures · ATM Option Chain · RVOL · VWAP</p></div>
+        <button class="ifp-refresh" id="ifp-refresh" type="button">Refresh</button>
+      </div>
+      <p class="ifp-status" id="ifp-status" aria-live="polite">Waiting for latest saved snapshot...</p>
+      <div class="ifp-classification" id="ifp-classification">
+        <span class="ifp-label">INSTITUTIONAL CLASSIFICATION</span>
+        <strong id="ifp-classification-value">WAITING FOR DATA</strong>
+        <p id="ifp-reason">No snapshot has been loaded yet.</p>
+      </div>
+      <div class="ifp-grid">
+        <article class="ifp-card"><span>Futures Price</span><strong id="ifp-futures-price">--</strong><small id="ifp-futures-symbol">NIFTY Futures</small></article>
+        <article class="ifp-card"><span>Futures Open Interest</span><strong id="ifp-futures-oi">--</strong><small id="ifp-futures-oi-change">Change: --</small></article>
+        <article class="ifp-card"><span>Futures Volume</span><strong id="ifp-futures-volume">--</strong><small>Latest quote volume</small></article>
+        <article class="ifp-card"><span>Futures Session VWAP</span><strong id="ifp-vwap">--</strong><small id="ifp-vwap-state">Price vs own VWAP: --</small></article>
+        <article class="ifp-card"><span>Same-Time RVOL</span><strong id="ifp-rvol">--</strong><small id="ifp-rvol-samples">Historical samples: --</small></article>
+        <article class="ifp-card"><span>NIFTY Spot LTP</span><strong id="ifp-spot">--</strong><small>Option-chain underlying</small></article>
+      </div>
+      <h3 class="ifp-subheading">ATM OPTION CHAIN</h3>
+      <p class="ifp-atm-line" id="ifp-atm-line">ATM Strike: -- · Expiry: --</p>
+      <div class="ifp-grid ifp-options-grid">
+        <article class="ifp-card ifp-ce"><span>ATM Call (CE) Premium</span><strong id="ifp-ce-premium">--</strong><small id="ifp-ce-oi">OI: --</small><small id="ifp-ce-change">Premium / OI change: --</small></article>
+        <article class="ifp-card ifp-pe"><span>ATM Put (PE) Premium</span><strong id="ifp-pe-premium">--</strong><small id="ifp-pe-oi">OI: --</small><small id="ifp-pe-change">Premium / OI change: --</small></article>
+      </div>
+      <h3 class="ifp-subheading">CONFIRMATION CHECKS</h3>
+      <div class="ifp-checks" id="ifp-checks"><span>Waiting for snapshot...</span></div>
+      <p class="ifp-footnote">Research-only heuristic. This does not identify actual participants or prove institutional orders, and is not a trading instruction. Snapshot refresh is controlled by the Cloudflare Worker schedule.</p>
+    </section>
+
+    <details class="card detailed-analysis" id="detailed-analysis">
+      <summary>Detailed Analysis <span>DIS · KMI breakdown · Breadth details · Timeframe confluence</span></summary>
+      <div class="detailed-analysis-body">
+    <section class="card dis-section" id="directional-intelligence">
+      <div class="dis-heading"><div><h2>Directional Intelligence (DIS)</h2><p class="dis-subtitle">NIFTY 50 &amp; SENSEX · Multi-timeframe confluence</p></div><button class="dis-refresh" id="dis-refresh" type="button">Refresh</button></div>
+      <p id="dis-status" class="dis-muted" aria-live="polite">Loading directional signals...</p>
+      <div id="dis-cards" class="dis-grid"></div>
+      <p class="dis-footnote">Score is rule-based, not a probability or guaranteed prediction. Average and Weighted Day Change can adjust DIS confidence by at most 10 points combined; they never reverse the technical direction. Data refreshes automatically every 60 seconds.</p>
+    </section>
+
+    <section class="card kmi-section" id="key-market-indicators">
+      <div class="kmi-heading"><div><h2>Key Market Indicators</h2><p class="kmi-subtitle">NIFTY 50 &amp; SENSEX · 5 and 10 Minute</p></div><button class="kmi-refresh" id="kmi-refresh" type="button">Refresh</button></div>
+      <p id="kmi-status" class="kmi-muted" aria-live="polite">Loading key market indicators...</p>
+      <div class="score-guide kmi-reference-guide">
+        <strong>Score guide · 0–100</strong><br>
+        <span class="kmi-score-band strong-positive">70–100 · Strong Positive</span>
+        <span class="kmi-score-band positive-band">55–69 · Positive</span>
+        <span class="kmi-score-band neutral-band">45–54 · Neutral</span>
+        <span class="kmi-score-band negative-band">30–44 · Negative</span>
+        <span class="kmi-score-band strong-negative">0–29 · Strong Negative</span>
+        <p class="score-guide"><b>What is counted:</b> EMA 29 · RSI 23 · ADX 23 · Average Day Change 10 · Weighted Day Change 10 = 95 directional points. ATR /15 is volatility context only; it does not decide bullish or bearish direction.</p>
+        <details class="kmi-use-guide"><summary>When to use the score — and when to wait</summary>
+          <ul>
+            <li><b>70–100:</b> Strong positive bias. Look only for a bullish setup if DIS, candle confirmation and nearby support/pivot also agree.</li>
+            <li><b>55–69:</b> Positive bias, but wait for stronger confirmation; do not treat it as an entry by itself.</li>
+            <li><b>45–54:</b> Neutral zone. Usually wait; KMI is not showing a clear directional edge.</li>
+            <li><b>30–44:</b> Negative bias. Avoid fresh bullish trades based on KMI; wait for a separately confirmed bearish setup.</li>
+            <li><b>0–29:</b> Strong negative bias. Consider only a bearish setup when DIS and price action confirm; the score alone is not an entry signal.</li>
+            <li><b>DATA INCOMPLETE / UNKNOWN:</b> Do not rely on the final score. Wait until Market Breadth and both day-change readings are available.</li>
+          </ul>
+          <p class="score-guide"><b>Best practice:</b> Check 5-minute and 10-minute readings together. If they disagree, DIS conflicts, or price is between key levels without a confirmed candle, wait. Never use KMI alone to place a trade. These are rule-based research filters, not probabilities or guaranteed outcomes.</p>
+        </details>
+      </div>
+      <div id="kmi-cards" class="kmi-index-grid"></div>
+    </section>
+
+
+    <section class="card mb-section" id="market-breadth">
+      <div class="mb-heading">
+        <div><h2>Market Breadth</h2><p class="mb-subtitle">NIFTY 50 &amp; SENSEX · Day Opening based constituent analysis</p></div>
+        <button class="mb-refresh" id="mb-refresh" type="button">Refresh</button>
+      </div>
+      <p id="mb-status" class="mb-muted" aria-live="polite">Loading Market Breadth...</p>
+      <div id="mb-cards" class="mb-grid"><div class="mb-state">Waiting for live constituent data...</div></div>
+      <p class="mb-note">Day Change % = (Current Price − Day Open) ÷ Day Open × 100. Unchanged means within ±0.05%. Weighted Day Change uses dated constituent-weight snapshots and is an estimate, not an official live index contribution. These two readings feed the KMI Directional Score and provide a limited DIS confidence adjustment; they do not change candle-pattern alerts or probability outcomes.</p>
+    </section>
+      </div>
+    </details>
+
+    <section class="card" id="probability-analysis">
+      <h2>Probability Analysis</h2><p>Historical Pattern Statistics</p>
+      <p id="probability-status" class="muted-line">Loading probability data...</p>
+      <div id="probability-table">Loading probability data...</div>
+    </section>
+
+    <details class="additional-info card" id="additional-information">
+      <summary>Additional Information</summary>
+      <p class="additional-note">Scanner · Probability Summary · History · Telegram · Key Market Indicators · Stored Candles</p>
+      <section class="dashboard">
+        <div class="card"><h3>Scanner</h3><p>5 / 10 / 15 / 30 Min</p><span id="scanner-status">Managed by Cloudflare Worker schedule</span></div>
+        <div class="card"><h3>Probability Summary</h3><p>Historical Pattern Statistics</p><span id="probability-summary-status">Loading data...</span></div>
+        <div class="card"><h3>History</h3><p>Previous Signals</p><span id="history-status">Loading data...</span></div>
+        <div class="card"><h3>Telegram</h3><p>Alert Connection</p><span id="telegram-status">Alerts managed by Worker</span></div>
+      </section>
+      <section class="card"><h2>Historical Signal Records</h2><div id="history-data">Loading historical events...</div></section>
+      <section class="card"><h2>Stored Candles – NIFTY 50</h2><p id="nifty-candle-status">Loading...</p><div id="nifty-candle-data"></div></section>
+      <section class="card"><h2>Stored Candles – SENSEX</h2><p id="sensex-candle-status">Loading...</p><div id="sensex-candle-data"></div></section>
+    </details>
+  </main>
+
+  <footer>
+    <p>STEAM ENGINE | Research Only | No Auto Orders</p>
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/directional-intelligence";
+      const cards = document.getElementById("dis-cards");
+      const status = document.getElementById("dis-status");
+      const refreshButton = document.getElementById("dis-refresh");
+
+      const safe = (value) => String(value ?? "--").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+
+      const formatTime = (value) => {
+        if (!value) return "Time unavailable";
+        const parsed = new Date(value);
+        return Number.isNaN(parsed.getTime()) ? safe(value) : parsed.toLocaleString("en-IN", { timeZone:"Asia/Kolkata" });
+      };
+
+      function renderSignal(signal) {
+        const metrics = signal.metrics || {};
+        const score = Number(signal.score ?? metrics.score ?? 0);
+        const direction = String(signal.direction || metrics.direction || "UNKNOWN").toUpperCase();
+        const confidence = String(signal.confidence || metrics.confidence || "--").toUpperCase();
+        const directionClass = direction === "UP" || direction === "BULLISH" ? "bullish" : direction === "DOWN" || direction === "BEARISH" ? "bearish" : "";
+        const directionLabel = direction === "UP" ? "BULLISH" : direction === "DOWN" ? "BEARISH" : direction;
+        const timeframes = metrics.timeframes || {};
+        const timeframeNames = ["5 Minute", "10 Minute", "15 Minute", "30 Minute"];
+        const timeframeHtml = timeframeNames.map(name => {
+          const item = timeframes[name];
+          if (!item) return `<div class="dis-tf"><strong>${safe(name)}</strong><span>Waiting for candles</span></div>`;
+          const points = Number(item.directionalPoints ?? 0);
+          const tfDirection = points > 0 ? "Bullish" : points < 0 ? "Bearish" : "Neutral";
+          return `<div class="dis-tf"><strong>${safe(name)}</strong><span>${tfDirection} · ${safe(points.toFixed(2))} pts</span></div>`;
+        }).join("");
+        const reasons = [...new Set(Object.values(timeframes).flatMap(item => Array.isArray(item.reasons) ? item.reasons : []))];
+        const reasonHtml = reasons.length
+          ? `<details class="dis-details"><summary>Analysis factors</summary><ul>${reasons.map(reason => `<li>${safe(reason)}</li>`).join("")}</ul></details>`
+          : "";
+        const agreement = metrics.crossIndexAgreement ? "NIFTY-SENSEX agreement" : metrics.crossIndexConflict ? "NIFTY-SENSEX conflict" : "No cross-index confirmation";
+        const breadth = metrics.marketBreadth || {};
+        const breadthHtml = breadth.status === "READY"
+          ? `<div class="dis-details"><strong>Market Breadth Confirmation</strong><br>Average Day Change: ${safe(Number(breadth.average_day_change_pct).toFixed(2))}% · Weighted Day Change: ${safe(Number(breadth.weighted_day_change_pct).toFixed(2))}%<br>DIS confidence adjustment: ${safe(Number(breadth.confluence_adjustment) > 0 ? "+" + Number(breadth.confluence_adjustment).toFixed(1) : Number(breadth.confluence_adjustment).toFixed(1))} points</div>`
+          : `<div class="dis-details">Market Breadth: ${safe(breadth.status || "DATA_UNAVAILABLE")} · No breadth adjustment applied</div>`;
+        return `<article class="dis-card">
+          <div class="dis-card-top"><span class="dis-index">${safe(signal.market_index || "Market index")}</span><span class="dis-pill ${directionClass}">${safe(confidence)}</span></div>
+          <div class="dis-score-row"><span class="dis-score">${safe(score.toFixed(1))}</span><span class="dis-score-label">/ 100 · ${safe(directionLabel)}</span></div>
+          <p class="dis-score-guide">Confluence Score: 80–100 HIGH · 65–79 MEDIUM · 0–64 LOW (rule-based strength, not win probability)</p>
+          <div class="dis-meter"><div class="dis-meter-fill ${directionClass}" style="width:${Math.max(0, Math.min(100, score))}%"></div></div>
+          <div class="dis-timeframes">${timeframeHtml}</div>
+          <p class="dis-details">${safe(agreement)}</p>
+          ${breadthHtml}
+          ${reasonHtml}
+          <p class="dis-muted">Signal time: ${formatTime(signal.signal_time)}</p>
+        </article>`;
+      }
+
+      async function loadDirectionalSignals() {
+        status.textContent = "Checking Directional Intelligence...";
+        status.classList.remove("dis-error");
+        try {
+          const response = await fetch(endpoint, { cache:"no-store" });
+          if (!response.ok) throw new Error(`API returned HTTP ${response.status}`);
+          const data = await response.json();
+          if (!data.success) throw new Error(data.error || "API request failed");
+          const signals = Array.isArray(data.signals) ? data.signals : [];
+          if (!signals.length) {
+            cards.innerHTML = `<div class="dis-state">No directional signals are available yet. DIS needs sufficient stored candles across at least 3 timeframes for an index. This is not a Telegram delivery status.</div>`;
+            status.textContent = `API connected · ${formatTime(new Date().toISOString())}`;
+            return;
+          }
+          const latestByIndex = new Map();
+          for (const signal of signals) {
+            const key = signal.market_index || "Unknown";
+            if (!latestByIndex.has(key)) latestByIndex.set(key, signal);
+          }
+          cards.innerHTML = [...latestByIndex.values()].map(renderSignal).join("");
+          const overviewKey = key => String(key || "").toUpperCase().includes("SENSEX") ? "sensex" : "nifty";
+          for (const signal of latestByIndex.values()) {
+            const key = overviewKey(signal.market_index);
+            const metrics = signal.metrics || {};
+            const rawScore = Number(signal.score ?? metrics.score);
+            const direction = String(signal.direction || metrics.direction || "UNKNOWN").toUpperCase();
+            const scoreEl = document.getElementById(`overview-${key}-dis`);
+            const dirEl = document.getElementById(`overview-${key}-direction`);
+            if (scoreEl && Number.isFinite(rawScore)) scoreEl.textContent = `${rawScore > 0 ? "+" : rawScore < 0 ? "−" : ""}${Math.abs(rawScore).toFixed(0)}`;
+            if (dirEl) {
+              const label = direction === "UP" ? "BULLISH" : direction === "DOWN" ? "BEARISH" : direction;
+              dirEl.textContent = `${label} · DIS`;
+              dirEl.className = `overview-direction ${direction === "UP" || direction === "BULLISH" ? "bullish" : direction === "DOWN" || direction === "BEARISH" ? "bearish" : "neutral"}`;
+            }
+          }
+          status.textContent = `API connected · ${latestByIndex.size} market signal(s) · Updated ${formatTime(new Date().toISOString())}`;
+        } catch (error) {
+          cards.innerHTML = `<div class="dis-state dis-error">Could not load DIS data: ${safe(error.message)}. Check the Worker API and browser console.</div>`;
+          status.textContent = "Directional Intelligence API unavailable";
+          status.classList.add("dis-error");
+        }
+      }
+
+      refreshButton.addEventListener("click", loadDirectionalSignals);
+      loadDirectionalSignals();
+      window.setInterval(loadDirectionalSignals, 60000);
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("STEAM ENGINE PWA Ready"))
+          .catch((error) => console.log("PWA Error:", error));
+      });
+    }
+  </script>
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/key-market-indicators";
+      const cards=document.getElementById("kmi-cards"), status=document.getElementById("kmi-status"), refreshButton=document.getElementById("kmi-refresh");
+      if(!cards||!status||!refreshButton)return;
+      const safe=v=>String(v??"--").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+      const number=(v,d=2)=>Number.isFinite(Number(v))?Number(v).toFixed(d):"--";
+      const formatTime=v=>{if(!v)return "Time unavailable";const d=new Date(v);return Number.isNaN(d.getTime())?safe(v):d.toLocaleString("en-IN",{timeZone:"Asia/Kolkata"});};
+      const tagClass=(state,direction)=>{const v=String(direction||state||"").toUpperCase();if(["POSITIVE","BULLISH","UP","STRONG_TREND"].includes(v))return "positive";if(["NEGATIVE","BEARISH","DOWN"].includes(v))return "negative";if(["NEUTRAL"].includes(v))return "neutral";if(["UNKNOWN","DATA_INCOMPLETE","WAITING_FOR_DATA"].includes(v))return "unknown";return "";};
+      function indicator(label,detail,item,direction){
+        const state=item?.status||"UNKNOWN";
+        const points=item?.points==null?"DATA_INCOMPLETE":`${safe(item.points)}/${safe(item.max_points??"--")}`;
+        const shortLabel=label.replace(/ · Volatility only/,"");
+        const key=label.toLowerCase().startsWith("ema")?"ema":label.toLowerCase().startsWith("rsi")?"rsi":label.toLowerCase().startsWith("adx")?"adx":label.toLowerCase().startsWith("average")?"average":label.toLowerCase().startsWith("weighted")?"weighted":"atr";
+        return `<div class="kmi-indicator kmi-indicator-compact kmi-${key}"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
+      }
+      function renderTimeframe(label,item){
+        if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
+        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},avg=x.average_day_change||{},weighted=x.weighted_day_change||{},atr=x.atr||{};
+        const scoreReady=item.status==="READY"&&item.directional_points!=null&&Number.isFinite(Number(item.directional_points))&&item.weighted_score!=null&&Number.isFinite(Number(item.weighted_score));
+        const positive=scoreReady&&Number(item.weighted_score)>=50,overall=scoreReady?(positive?"POSITIVE":"NEGATIVE"):"INCOMPLETE";
+        const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
+        const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
+        const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
+        const avgText=avg.value!=null?`${number(avg.value,3)}% average constituent change`:(avg.status||"Market Breadth unavailable");
+        const weightedText=weighted.value!=null?`${number(weighted.value,3)}% weight-adjusted change`:(weighted.status||"Market Breadth unavailable");
+        const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
+        const scoreText=scoreReady?number(item.weighted_score,1):"--";
+        const directionalMax=75;
+        const directionalScore=scoreReady?(Number(item.directional_points)*directionalMax/95):null;
+        const directionLine=scoreReady?`Directional Score /${directionalMax}: ${number(directionalScore,1)}/${directionalMax}`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}`;
+        return `<details class="kmi-expand ${scoreReady?(positive?"positive":"negative"):"waiting"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
+          <div class="kmi-muted">${directionLine}</div>
+          <p class="score-guide">Directional reading: +8 to +75 Bullish · −7 to +7 Neutral · −8 to −75 Bearish.</p>
+          <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
+          <div class="kmi-indicators">
+            ${indicator("EMA · 25",emaText,ema,ema.direction)}${indicator("RSI · 15",rsiText,rsi,rsi.direction)}
+            ${indicator("ADX · 15",adxText,adx,adx.direction)}
+            ${indicator("Average Day Change · 10",avgText,avg,avg.direction)}
+            ${indicator("Weighted Day Change · 10",weightedText,weighted,weighted.direction)}
+            ${indicator("ATR · Volatility only",atrText,atr,"VOLATILITY")}
+          </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Market Breadth ${safe(item.market_breadth_status||"UNKNOWN")}</p>
+        </div></details>`;
+      }
+      function renderIndex(name,frames){return `<article class="kmi-index-card"><h3>${safe(name)}</h3><div class="kmi-signal-grid">${renderTimeframe("5 Minute",frames?.["5 Minute"])}${renderTimeframe("10 Minute",frames?.["10 Minute"])}</div></article>`;}
+      async function load(){
+        status.textContent="Loading...";status.classList.remove("kmi-error");
+        try{
+          const response=await fetch(endpoint,{cache:"no-store"});if(!response.ok)throw new Error(`API returned HTTP ${response.status}`);
+          const data=await response.json();if(!data.success)throw new Error(data.error||"API request failed");
+          const indices=data.indices||{},normalized=Object.fromEntries(Object.entries(indices).map(([k,v])=>[String(k).trim().toUpperCase(),v]));
+          const nifty=normalized["NIFTY 50"]||normalized["NIFTY"]||normalized["NIFTY50"],sensex=normalized["SENSEX"]||normalized["BSE SENSEX"]||normalized["S&P BSE SENSEX"];
+          cards.innerHTML=[renderIndex("NIFTY 50",nifty||{}),renderIndex("SENSEX",sensex||{})].join("");
+          for (const [key, indexData] of [["nifty",nifty],["sensex",sensex]]) {
+            const frame = indexData?.["5 Minute"] || indexData?.["10 Minute"];
+            const ready = frame?.status === "READY" && frame?.directional_points != null && frame?.weighted_score != null;
+            const directional = document.getElementById(`overview-${key}-directional`);
+            const weighted = document.getElementById(`overview-${key}-weighted`);
+            const state = document.getElementById(`overview-${key}-kmi-state`);
+            const meta = document.getElementById(`overview-${key}-kmi`);
+            const directionalReading = document.getElementById(`overview-${key}-directional-reading`);
+            const weightedKmi = document.getElementById(`overview-${key}-weighted-kmi`);
+            const weightedReading = document.getElementById(`overview-${key}-weighted-reading`);
+            const rawDirectional = Number(frame?.directional_points), dp = rawDirectional * 75 / 95, ws = Number(frame?.weighted_score);
+            const directionalReady = ready && Number.isFinite(dp);
+            const weightedReady = frame?.weighted_score != null && Number.isFinite(ws);
+            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/75` : "--";
+            if (weighted) weighted.textContent = weightedReady ? number(ws,1) : "--";
+            if (weightedKmi) weightedKmi.textContent = weightedReady ? `${number(ws,1)}/100` : "--";
+            if (directionalReading) directionalReading.textContent = !directionalReady ? "Directional score incomplete" : dp >= 30 ? "Strong Bullish" : dp >= 8 ? "Bullish" : dp > -8 ? "Neutral" : dp > -30 ? "Bearish" : "Strong Bearish";
+            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : "Negative";
+            if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : "KMI incomplete · Check Details";
+            if (meta) meta.textContent = weightedReady ? `KMI 5m · ${number(ws,1)}/100` : "KMI · Waiting for complete data";
+          }
+          const available=[nifty,sensex].filter(Boolean).length;
+          status.textContent=`API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
+        }catch(error){cards.innerHTML=`<div class="kmi-state kmi-error">DATA UNAVAILABLE: ${safe(error.message)}</div>`;status.textContent="Key Market Indicators API unavailable";status.classList.add("kmi-error");}
+      }
+      refreshButton.addEventListener("click",load);load();window.setInterval(load,60000);
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/market-breadth";
+      const cards = document.getElementById("mb-cards");
+      const status = document.getElementById("mb-status");
+      const refreshButton = document.getElementById("mb-refresh");
+      if (!cards || !status || !refreshButton) return;
+
+      const safe = value => String(value ?? "--").replace(/[&<>"']/g, ch => ({
+        "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+      }[ch]));
+      const number = (value, digits=2) =>
+        Number.isFinite(Number(value)) ? Number(value).toFixed(digits) : "--";
+      const signedPct = value => {
+        if (!Number.isFinite(Number(value))) return "--";
+        const n = Number(value);
+        return `${n > 0 ? "+" : ""}${n.toFixed(2)}%`;
+      };
+      const valueClass = value => {
+        const n = Number(value);
+        return !Number.isFinite(n) || Math.abs(n) < 0.00005 ? "flat" : n > 0 ? "up" : "down";
+      };
+
+      function metric(label, value, cls="") {
+        return `<div class="mb-metric"><div class="mb-label">${safe(label)}</div><div class="mb-value ${cls}">${safe(value)}</div></div>`;
+      }
+
+      function renderIndex(name, item) {
+        if (!item || item.status !== "READY") {
+          const missing = Array.isArray(item?.missing_symbols) ? item.missing_symbols.join(", ") : "";
+          return `<article class="mb-card">
+            <div class="mb-card-head"><span class="mb-index">${safe(name)}</span><span class="mb-pill incomplete">DATA INCOMPLETE</span></div>
+            <div class="mb-state">${safe(item?.message || "Live constituent data is unavailable.")}</div>
+            <p class="mb-note">Received ${safe(item?.received_count ?? 0)} / ${safe(item?.constituent_count ?? "--")} · Missing ${safe(item?.missing_count ?? "--")} · Weight coverage ${safe(number(item?.weight_coverage_pct))}%</p>
+            ${missing ? `<p class="mb-note">Missing symbols: ${safe(missing)}</p>` : ""}
+          </article>`;
+        }
+        const previousCloseRows = `
+          ${metric("Advancing vs Previous Close", `${number(item.previous_close_advancing_pct)}%`, "up")}
+          ${metric("Declining vs Previous Close", `${number(item.previous_close_declining_pct)}%`, "down")}
+          ${metric("Unchanged vs Previous Close", `${number(item.previous_close_unchanged_pct)}%`, "flat")}
+          ${metric("Average Change vs Previous Close", signedPct(item.average_previous_close_change_pct), valueClass(item.average_previous_close_change_pct))}
+          ${metric("Weighted Change vs Previous Close", signedPct(item.weighted_previous_close_change_pct), valueClass(item.weighted_previous_close_change_pct))}`;
+        const intradayRows = `
+          ${metric("Advancing Since Open", `${number(item.intraday_advancing_pct)}%`, "up")}
+          ${metric("Declining Since Open", `${number(item.intraday_declining_pct)}%`, "down")}
+          ${metric("Unchanged Since Open", `${number(item.intraday_unchanged_pct)}%`, "flat")}
+          ${metric("Average Intraday Change", signedPct(item.average_intraday_change_pct), valueClass(item.average_intraday_change_pct))}
+          ${metric("Weighted Intraday Change", signedPct(item.weighted_intraday_change_pct), valueClass(item.weighted_intraday_change_pct))}`;
+        return `<article class="mb-card">
+          <div class="mb-card-head"><span class="mb-index">${safe(name)}</span><span class="mb-pill ready">LIVE DATA READY</span></div>
+          <h4 class="mb-subheading">CHANGE VS PREVIOUS CLOSE <span>Today's overall change</span></h4>
+          <div class="mb-metrics">${previousCloseRows}</div>
+          <h4 class="mb-subheading">INTRADAY CHANGE <span>Today's Open to current price</span></h4>
+          <div class="mb-metrics">${intradayRows}</div>
+          <p class="mb-counts">Previous-close breadth: ${safe(item.previous_close_advancing_count)}/${safe(item.constituent_count)} advancing · ${safe(item.previous_close_declining_count)} declining · ${safe(item.previous_close_unchanged_count)} unchanged</p>
+          <p class="mb-note">All ${safe(item.received_count)} constituents received · Weight snapshot ${safe(item.weight_as_of)} · Weight coverage ${safe(number(item.weight_coverage_pct))}%</p>
+          <p class="mb-note">Updated ${safe(item.updated_at_ist || "--")} IST</p>
+        </article>`;
+      }
+
+      let loading = false;
+      async function load() {
+        if (loading) return;
+        loading = true;
+        status.textContent = "Fetching live constituent OHLC data...";
+        status.classList.remove("mb-error");
+        try {
+          const response = await fetch(endpoint, { cache:"no-store", headers:{Accept:"application/json"} });
+          const data = await response.json();
+          if (!response.ok || data.success !== true) {
+            throw new Error(data.message || data.error || `API returned HTTP ${response.status}`);
+          }
+          const indices = data.indices || {};
+          cards.innerHTML = [
+            renderIndex("NIFTY 50", indices["NIFTY 50"]),
+            renderIndex("SENSEX", indices["SENSEX"])
+          ].join("");
+          const putBreadth = (prefix, item) => {
+            const statusEl = document.getElementById(`overview-${prefix}-breadth-status`);
+            if (!item || item.status !== "READY") {
+              if (statusEl) statusEl.textContent = "DATA INCOMPLETE";
+              return;
+            }
+            const put = (suffix, value) => {
+              const el = document.getElementById(`overview-${prefix}-${suffix}`);
+              if (el) el.textContent = `${number(value, 2)}%`;
+            };
+            put("advancing", item.intraday_advancing_pct);
+            put("declining", item.intraday_declining_pct);
+            put("unchanged", item.intraday_unchanged_pct);
+            const weightedEl = document.getElementById(`overview-${prefix}-weighted-change`);
+            if (weightedEl) {
+              weightedEl.textContent = signedPct(item.weighted_intraday_change_pct);
+              weightedEl.style.color = Number(item.weighted_intraday_change_pct) > 0 ? "#4ade80" : Number(item.weighted_intraday_change_pct) < 0 ? "#fb7185" : "#cbd5e1";
+            }
+            if (statusEl) statusEl.textContent = `${item.received_count}/${item.constituent_count} stocks`;
+          };
+          putBreadth("nifty", indices["NIFTY 50"]);
+          putBreadth("sensex", indices["SENSEX"]);
+          status.textContent = `Groww live Quote connected · Updated ${new Date().toLocaleTimeString("en-IN",{timeZone:"Asia/Kolkata"})} · Refreshes every 60 seconds`;
+        } catch (error) {
+          cards.innerHTML = `<div class="mb-state mb-error">MARKET BREADTH UNAVAILABLE: ${safe(error.message)}</div>`;
+          status.textContent = "Market Breadth API unavailable";
+          status.classList.add("mb-error");
+        } finally {
+          loading = false;
+        }
+      }
+
+      refreshButton.addEventListener("click", load);
+      load();
+      window.setInterval(() => { if (!document.hidden) load(); }, 60000);
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/institutional-footprint/latest";
+      const $ = id => document.getElementById(id);
+      const status = $("ifp-status"), refresh = $("ifp-refresh");
+      if (!status || !refresh) return;
+      const safe = value => String(value ?? "--").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const num = (value, digits=2) => value === null || value === undefined || !Number.isFinite(Number(value)) ? "--" : Number(value).toLocaleString("en-IN", {maximumFractionDigits:digits, minimumFractionDigits:digits});
+      const signed = value => value === null || value === undefined || !Number.isFinite(Number(value)) ? "--" : `${Number(value)>0?"+":""}${Number(value).toFixed(2)}%`;
+      const set = (id, value) => { const el=$(id); if(el) el.textContent=value; };
+      const checkNames = {futures_long_build:"Futures long build",futures_short_build:"Futures short build",option_bullish_confirmation:"Options bullish confirmation",option_bearish_confirmation:"Options bearish confirmation",futures_above_own_vwap:"Futures above own VWAP",futures_below_own_vwap:"Futures below own VWAP",spot_price_confirms_up:"Spot confirms upward move",spot_price_confirms_down:"Spot confirms downward move",rvol_threshold_met:"RVOL threshold ≥ 1.20"};
+      function render(payload) {
+        if (!payload || !payload.success) throw new Error(payload?.error || "API returned an unsuccessful response");
+        const s = payload.snapshot;
+        if (!s) {
+          set("ifp-classification-value","WAITING FOR DATA");
+          set("ifp-reason",payload.message || "Waiting for the first scheduled snapshot.");
+          status.textContent="Worker API connected · No saved snapshot yet.";
+          return;
+        }
+        const result = s;
+        const snapshot = result.snapshot || {};
+        const changes = result.changes_pct || {};
+        const checks = result.checks || {};
+        set("ifp-classification-value",result.classification || "No Clear Institutional Activity");
+        set("ifp-reason",result.reason || "No classification reason supplied.");
+        set("ifp-futures-price",num(snapshot.futures_price));
+        set("ifp-futures-symbol",snapshot.futures_trading_symbol || "NIFTY Futures");
+        set("ifp-futures-oi",num(snapshot.futures_oi,0));
+        set("ifp-futures-oi-change",`Change: ${signed(changes.futures_oi_pct)}`);
+        set("ifp-futures-volume",num(snapshot.futures_quote_volume,0));
+        set("ifp-vwap",num(snapshot.futures_session_vwap));
+        set("ifp-vwap-state",checks.futures_above_own_vwap ? "Above own VWAP" : checks.futures_below_own_vwap ? "Below own VWAP" : "VWAP confirmation unavailable");
+        set("ifp-rvol",snapshot.rvol_same_time == null ? "--" : `${num(snapshot.rvol_same_time,2)}x`);
+        set("ifp-rvol-samples",`Historical samples: ${snapshot.rvol_samples ?? "--"}`);
+        set("ifp-spot",num(snapshot.spot_ltp));
+        set("ifp-atm-line",`ATM Strike: ${num(snapshot.atm_strike,0)} · Option Expiry: ${snapshot.option_expiry || "--"} · Futures Expiry: ${snapshot.futures_expiry || "--"}`);
+        set("ifp-ce-premium",num(snapshot.atm_ce_premium)); set("ifp-ce-oi",`OI: ${num(snapshot.atm_ce_oi,0)}`);
+        set("ifp-ce-change",`Premium change: ${signed(changes.ce_premium_pct)} · OI change: ${signed(changes.ce_oi_pct)}`);
+        set("ifp-pe-premium",num(snapshot.atm_pe_premium)); set("ifp-pe-oi",`OI: ${num(snapshot.atm_pe_oi,0)}`);
+        set("ifp-pe-change",`Premium change: ${signed(changes.pe_premium_pct)} · OI change: ${signed(changes.pe_oi_pct)}`);
+        const checkHtml = Object.entries(checkNames).map(([key,label]) => `<span class="ifp-check ${checks[key] ? "pass" : "wait"}"><b>${checks[key] ? "✓" : "—"}</b>${safe(label)}</span>`).join("");
+        $("ifp-checks").innerHTML = checkHtml || "<span>No checks available</span>";
+        const age = payload.snapshot_age_minutes == null ? "Age unavailable" : `Snapshot age ${num(payload.snapshot_age_minutes)} min`;
+        const time = snapshot.snapshot_time_ist ? ` · Updated ${safe(snapshot.snapshot_time_ist)} IST` : "";
+        status.textContent = `${result.evidence_status || payload.status || "Snapshot loaded"} · ${age}${time}`;
+      }
+      async function load() {
+        refresh.disabled=true; status.textContent="Loading latest saved snapshot...";
+        try { const response=await fetch(endpoint,{cache:"no-store"}); const payload=await response.json(); if(!response.ok) throw new Error(payload.error || `HTTP ${response.status}`); render(payload); }
+        catch(error) { status.textContent=`Institutional Footprint unavailable: ${error.message}`; set("ifp-classification-value","DATA UNAVAILABLE"); set("ifp-reason","Check Worker deployment and D1 snapshot availability."); }
+        finally { refresh.disabled=false; }
+      }
+      refresh.addEventListener("click",load); load(); window.setInterval(()=>{if(!document.hidden)load();},60000);
+    })();
+  </script>
+
+</body>
+</html>
