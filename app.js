@@ -58,24 +58,19 @@ document.addEventListener("DOMContentLoaded", async () => {
   const scannerStatus = document.getElementById("scanner-status");
   const telegramStatus = document.getElementById("telegram-status");
 
-  // Keep the existing stored-candle table inside Additional Information.
-  const candleSection = document.createElement("section");
-  candleSection.id = "realtime-candle-section";
-  candleSection.className = "card";
-  candleSection.innerHTML = `
-    <h3>STORED CANDLES - NIFTY 50 &amp; SENSEX</h3>
-    <p id="candle-status">Connecting to Worker API...</p>
-    <div id="candle-data"></div>
-  `;
-  if (historyData) historyData.insertAdjacentElement("afterend", candleSection);
-  else document.querySelector("#additional-information")?.appendChild(candleSection);
-
-  const candleStatus = document.getElementById("candle-status");
-  const candleData = document.getElementById("candle-data");
+  // Use the two Stored Candles containers already present in index.html.
+  // This avoids creating a second, duplicate candle table.
   let candleRefreshRunning = false;
+  const TIMEFRAMES = ["5 Minute", "10 Minute", "15 Minute", "30 Minute"];
   const INDEXES = [
-    { key: "nifty", name: "NIFTY 50", chart: "nifty-chart", price: "nifty-price", state: "nifty-status", time: "nifty-chart-time" },
-    { key: "sensex", name: "SENSEX", chart: "sensex-chart", price: "sensex-price", state: "sensex-status", time: "sensex-chart-time" }
+    {
+      key: "nifty", name: "NIFTY 50", chart: "nifty-chart", price: "nifty-price",
+      state: "nifty-status", time: "nifty-chart-time", table: "nifty-candle-data", tableStatus: "nifty-candle-status"
+    },
+    {
+      key: "sensex", name: "SENSEX", chart: "sensex-chart", price: "sensex-price",
+      state: "sensex-status", time: "sensex-chart-time", table: "sensex-candle-data", tableStatus: "sensex-candle-status"
+    }
   ];
 
   function drawCandlestickChart(canvas, candles) {
@@ -92,9 +87,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     ctx.clearRect(0, 0, width, height);
 
     if (!candles.length) {
-      ctx.fillStyle = "#64748b";
+      ctx.fillStyle = "#94a3b8";
       ctx.font = "12px sans-serif";
-      ctx.fillText("No stored candles available", 12, 24);
+      ctx.fillText("No stored 5-minute candles available", 12, 24);
       return;
     }
 
@@ -106,39 +101,43 @@ document.addEventListener("DOMContentLoaded", async () => {
     let min = Math.min(...values), max = Math.max(...values);
     if (max === min) { const spread = Math.max(Math.abs(max) * 0.001, 1); min -= spread; max += spread; }
     const y = value => pad.top + ((max - value) / (max - min)) * plotH;
-    ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1;
     for (let i = 0; i <= 3; i++) {
       const gy = pad.top + (plotH * i / 3);
       ctx.beginPath(); ctx.moveTo(pad.left, gy); ctx.lineTo(width - pad.right, gy); ctx.stroke();
     }
     const slot = plotW / candles.length;
     const bodyW = Math.max(2, Math.min(12, slot * 0.58));
-    candles.forEach((c, i) => {
+    candles.forEach(c => {
       const open = Number(c.open), close = Number(c.close), high = Number(c.high), low = Number(c.low);
       if (![open, close, high, low].every(Number.isFinite)) return;
+      const i = candles.indexOf(c);
       const x = pad.left + slot * (i + 0.5);
-      const rising = close >= open;
-      const color = rising ? "#16a34a" : "#dc2626";
+      const color = close >= open ? "#16a34a" : "#dc2626";
       ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(x, y(high)); ctx.lineTo(x, y(low)); ctx.stroke();
       const top = Math.min(y(open), y(close));
       const bodyH = Math.max(1.5, Math.abs(y(open) - y(close)));
       ctx.fillRect(x - bodyW / 2, top, bodyW, bodyH);
     });
-    ctx.fillStyle = "#64748b"; ctx.font = "10px sans-serif";
+    ctx.fillStyle = "#94a3b8"; ctx.font = "10px sans-serif";
     ctx.fillText(formatNumber(max), pad.left, height - 6);
     ctx.textAlign = "right"; ctx.fillText(formatNumber(min), width - pad.right, height - 6);
   }
 
-  async function fetchIndexCandles(index) {
+  async function fetchIndexCandles(index, timeframe) {
     const url = new URL(`${API_BASE}/api/realtime-candles`);
     url.searchParams.set("market_index", index.name);
-    url.searchParams.set("timeframe", "5 Minute");
+    url.searchParams.set("timeframe", timeframe);
     url.searchParams.set("limit", "100");
-    const response = await fetch(url.toString(), { method: "GET", cache: "no-store", headers: { Accept: "application/json" } });
-    if (!response.ok) throw new Error(`${index.name}: HTTP ${response.status}`);
+    const response = await fetch(url.toString(), {
+      method: "GET", cache: "no-store", headers: { Accept: "application/json" }
+    });
+    if (!response.ok) throw new Error(`${index.name} ${timeframe}: HTTP ${response.status}`);
     const data = await response.json();
-    if (data.success !== true || !Array.isArray(data.candles)) throw new Error(data.error || `${index.name}: invalid API response`);
+    if (data.success !== true || !Array.isArray(data.candles)) {
+      throw new Error(data.error || `${index.name} ${timeframe}: invalid API response`);
+    }
     return data.candles;
   }
 
@@ -146,43 +145,78 @@ document.addEventListener("DOMContentLoaded", async () => {
     if (candleRefreshRunning) return;
     candleRefreshRunning = true;
     try {
-      const results = await Promise.all(INDEXES.map(async index => {
-        try { return { index, candles: await fetchIndexCandles(index), error: null }; }
-        catch (error) { return { index, candles: [], error }; }
+      const jobs = INDEXES.flatMap(index => TIMEFRAMES.map(async timeframe => {
+        try {
+          return { index, timeframe, candles: await fetchIndexCandles(index, timeframe), error: null };
+        } catch (error) {
+          return { index, timeframe, candles: [], error };
+        }
       }));
+      const results = await Promise.all(jobs);
       let totalCandles = 0;
-      const tableRows = [];
-      results.forEach(({ index, candles, error }) => {
+      let hasErrors = false;
+
+      for (const index of INDEXES) {
+        const indexResults = results.filter(result => result.index.key === index.key);
+        const fiveMinute = indexResults.find(result => result.timeframe === "5 Minute");
+        const latest = fiveMinute?.candles.length ? fiveMinute.candles[fiveMinute.candles.length - 1] : null;
         const priceEl = document.getElementById(index.price);
         const stateEl = document.getElementById(index.state);
         const timeEl = document.getElementById(index.time);
         const canvas = document.getElementById(index.chart);
-        const latest = candles.length ? candles[candles.length - 1] : null;
-        totalCandles += candles.length;
-        if (stateEl) stateEl.textContent = error ? "API ERROR" : (candles.length ? `${candles.length} candles` : "API connected · No candles");
-        if (priceEl) priceEl.textContent = latest ? formatNumber(latest.close) : "--";
-        if (timeEl) timeEl.textContent = error
-          ? `Could not load candles: ${error.message}`
-          : latest ? `Latest stored candle: ${formatTime(latest.candle_time)} · Not a live tick price` : "Waiting for stored candles...";
-        drawCandlestickChart(canvas, candles);
-        candles.forEach(c => tableRows.push([index.name, formatTime(c.candle_time), c.timeframe, formatNumber(c.open), formatNumber(c.high), formatNumber(c.low), formatNumber(c.close), c.volume, c.source]));
-      });
+        const tableEl = document.getElementById(index.table);
+        const tableStatusEl = document.getElementById(index.tableStatus);
 
-      ENGINE.status = results.some(r => r.error) ? "PARTIAL DATA" : "API CONNECTED";
-      if (status) status.textContent = `API CONNECTED | ${totalCandles} STORED CANDLES`;
-      const niftyLatest = results.find(r => r.index.key === "nifty")?.candles.at(-1);
+        const tableRows = [];
+        let indexTotal = 0;
+        indexResults.forEach(result => {
+          totalCandles += result.candles.length;
+          indexTotal += result.candles.length;
+          if (result.error) hasErrors = true;
+          result.candles.forEach(candle => tableRows.push([
+            result.timeframe, formatTime(candle.candle_time), formatNumber(candle.open),
+            formatNumber(candle.high), formatNumber(candle.low), formatNumber(candle.close),
+            candle.volume ?? "--", candle.source ?? "--"
+          ]));
+        });
+
+        if (stateEl) stateEl.textContent = fiveMinute?.error
+          ? "5m API ERROR" : (fiveMinute?.candles.length ? `${fiveMinute.candles.length} · 5m candles` : "API connected · No 5m candles");
+        if (priceEl) priceEl.textContent = latest ? formatNumber(latest.close) : "--";
+        if (timeEl) timeEl.textContent = fiveMinute?.error
+          ? `Could not load 5m candles: ${fiveMinute.error.message}`
+          : latest ? `Latest stored 5-minute candle: ${formatTime(latest.candle_time)} · Not a live tick price`
+            : "Waiting for stored 5-minute candles...";
+        drawCandlestickChart(canvas, fiveMinute?.candles || []);
+
+        if (tableStatusEl) {
+          const failedFrames = indexResults.filter(result => result.error).map(result => result.timeframe);
+          tableStatusEl.textContent = failedFrames.length
+            ? `${indexTotal} candles loaded · unavailable: ${failedFrames.join(", ")} · Refreshed ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}`
+            : `${indexTotal} stored candles across 5 / 10 / 15 / 30 minutes · Refreshed ${new Date().toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata" })}`;
+        }
+        if (tableEl) tableEl.replaceChildren(makeTable(
+          ["Timeframe", "Date / Time", "Open", "High", "Low", "Close", "Volume", "Source"], tableRows
+        ));
+      }
+
+      ENGINE.status = hasErrors ? "PARTIAL DATA" : "API CONNECTED";
+      if (status) status.textContent = `API ${hasErrors ? "PARTIALLY CONNECTED" : "CONNECTED"} | ${totalCandles} STORED CANDLES · 5/10/15/30m`;
+      const niftyFive = results.find(r => r.index.key === "nifty" && r.timeframe === "5 Minute");
+      const niftyLatest = niftyFive?.candles.length ? niftyFive.candles[niftyFive.candles.length - 1] : null;
       if (marketPrice && niftyLatest) marketPrice.textContent = formatNumber(niftyLatest.close);
       if (scannerStatus) scannerStatus.textContent = "Scanner runs through Cloudflare Worker schedule";
       if (telegramStatus) telegramStatus.textContent = "Worker-managed alerts";
-      if (candleStatus) candleStatus.textContent = `NIFTY 50: ${results[0].candles.length} · SENSEX: ${results[1].candles.length} stored 5-minute candles · Refreshed ${new Date().toLocaleTimeString("en-IN")}`;
-      if (candleData) candleData.replaceChildren(makeTable(["Index", "Date / Time", "Timeframe", "Open", "High", "Low", "Close", "Volume", "Source"], tableRows));
-      console.log("REALTIME CANDLES REFRESHED", results.map(r => ({ index: r.index.name, count: r.candles.length, error: r.error?.message || null })));
+      console.log("REALTIME CANDLES REFRESHED", results.map(r => ({
+        index: r.index.name, timeframe: r.timeframe, count: r.candles.length, error: r.error?.message || null
+      })));
     } catch (error) {
       ENGINE.status = "LIVE DATA NOT CONNECTED";
       if (status) status.textContent = "LIVE DATA NOT CONNECTED | Worker API request failed";
-      if (candleStatus) candleStatus.textContent = `Could not load stored candles: ${error.message}`;
       console.error("CANDLE DATA ERROR:", error);
-    } finally { candleRefreshRunning = false; }
+    } finally {
+      candleRefreshRunning = false;
+    }
   }
 
   async function loadHistoricalData() {
