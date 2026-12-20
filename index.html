@@ -293,6 +293,23 @@ footer { color:#8298b2 !important; }
   @media(max-width:650px){.se-tab-nav{padding:7px 8px}.se-tab{padding:9px 11px;font-size:12px}}
 </style>
 
+<style id="steam-engine-trade-decision">
+.trade-decision-section{margin-top:24px;padding-top:18px;border-top:2px solid #d8e4f2}
+.trade-decision-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.trade-decision-heading h3{margin:0;color:#15365e;font-size:1.12rem;font-weight:900;letter-spacing:.025em}
+.trade-decision-heading p{margin:5px 0 0;color:#52657f;font-size:.84rem}
+.trade-decision-status{display:inline-block;padding:6px 10px;border:1px solid #e5c98c;border-radius:999px;background:#fff7df;color:#805400;font-size:.7rem;font-weight:850;letter-spacing:.04em}
+.trade-decision-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.trade-decision-card{min-width:0;padding:16px;border:1px solid #cbd9ea;border-top:4px solid #2474cc;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(30,64,105,.06)}
+.trade-decision-card.sensex{border-top-color:#7956c9}
+.trade-decision-card h4{margin:0 0 12px;color:#15365e;font-size:1.05rem;font-weight:900;letter-spacing:.04em}
+.trade-decision-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #e1e9f3}
+.trade-decision-item span{color:#52657f;font-size:.9rem;font-weight:650}
+.trade-decision-item strong{color:#334b68;text-align:right;font-size:.88rem;font-weight:900;letter-spacing:.015em}
+.trade-decision-note{margin:12px 0 0;color:#52657f;font-size:.8rem;line-height:1.5}
+@media(max-width:650px){.trade-decision-grid{grid-template-columns:1fr}.trade-decision-card{padding:14px}.trade-decision-item span{font-size:.86rem}.trade-decision-item strong{font-size:.82rem}}
+</style>
+
 <style id="steam-engine-light-theme">
 /* STEAM ENGINE — high-contrast light theme */
 :root{
@@ -532,6 +549,28 @@ button,select,input{color:#17385f}
       <h3 class="ifp-subheading">CONFIRMATION CHECKS</h3>
       <div class="ifp-checks" id="ifp-checks"><span>Waiting for snapshot...</span></div>
       <p class="ifp-footnote">Research-only heuristic. This does not identify actual participants or prove institutional orders, and is not a trading instruction. Snapshot refresh is controlled by the Cloudflare Worker schedule.</p>
+
+      <section class="trade-decision-section" id="trade-decision-section" aria-label="Trade direction and entry confirmation">
+        <div class="trade-decision-heading">
+          <div><h3>TRADE DIRECTION &amp; ENTRY CONFIRMATION</h3><p>Index-wise setup · Research signal, not an order instruction</p></div>
+          <span class="trade-decision-status">SIGNAL ENGINE NOT CONNECTED</span>
+        </div>
+        <div class="trade-decision-grid">
+          <article class="trade-decision-card nifty">
+            <h4>NIFTY 50</h4>
+            <div class="trade-decision-item"><span>Market Direction</span><strong id="trade-nifty-direction">WAITING FOR DATA</strong></div>
+            <div class="trade-decision-item"><span>Trade Setup</span><strong id="trade-nifty-setup">NO SIGNAL</strong></div>
+            <div class="trade-decision-item"><span>Entry Confirmation</span><strong id="trade-nifty-entry">WAITING</strong></div>
+          </article>
+          <article class="trade-decision-card sensex">
+            <h4>SENSEX</h4>
+            <div class="trade-decision-item"><span>Market Direction</span><strong id="trade-sensex-direction">WAITING FOR DATA</strong></div>
+            <div class="trade-decision-item"><span>Trade Setup</span><strong id="trade-sensex-setup">NO SIGNAL</strong></div>
+            <div class="trade-decision-item"><span>Entry Confirmation</span><strong id="trade-sensex-entry">WAITING</strong></div>
+          </article>
+        </div>
+        <p class="trade-decision-note">NIFTY और SENSEX के निर्णय अलग-अलग रखे जाएँगे। अधूरे या आपस में विरोधी संकेत मिलने पर NO TRADE दिखना चाहिए।</p>
+      </section>
     </section>
 
     <details class="card detailed-analysis" id="detailed-analysis">
