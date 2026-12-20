@@ -187,3 +187,32 @@ html { scroll-padding-top: 76px; }
     scroll-margin-top: 66px;
   }
 }
+
+
+/* OI & Institutional Footprint dashboard */
+.ifp-section{margin:22px 0;padding:20px}
+.ifp-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ifp-heading h2{color:#e7f1ff;font-size:1.2rem;letter-spacing:.4px}
+.ifp-subtitle,.ifp-status{color:#91a4bd;font-size:.82rem}
+.ifp-refresh{border:1px solid #315675;border-radius:8px;background:#142d47;color:#dff4ff;padding:8px 13px;cursor:pointer;font-weight:700}
+.ifp-refresh:disabled{opacity:.55;cursor:wait}
+.ifp-classification{margin:16px 0;padding:16px;border:1px solid #31506d;border-radius:13px;background:linear-gradient(135deg,#102943,#0c1a2b)}
+.ifp-label{display:block;color:#91a4bd;font-size:.68rem;font-weight:800;letter-spacing:1px}
+.ifp-classification strong{display:block;margin:7px 0;color:#7dd3fc;font-size:1.25rem}
+.ifp-classification p{margin:5px 0 0;color:#b8c9dc;font-size:.84rem}
+.ifp-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ifp-card{min-width:0;padding:13px;border:1px solid #2a4058;border-radius:11px;background:#0c1a2b}
+.ifp-card span,.ifp-card small{display:block;color:#91a4bd;font-size:.72rem}
+.ifp-card strong{display:block;margin:7px 0;color:#e7f1ff;font-size:1.15rem;overflow-wrap:anywhere}
+.ifp-card small+small{margin-top:5px}
+.ifp-subheading{margin:20px 0 9px;color:#dbeafe;font-size:.85rem;letter-spacing:.6px}
+.ifp-atm-line{margin:0 0 10px;color:#91a4bd;font-size:.8rem}
+.ifp-options-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ifp-ce{border-top:2px solid #22c55e}.ifp-pe{border-top:2px solid #fb7185}
+.ifp-checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ifp-check{display:flex;align-items:center;gap:8px;padding:9px;border:1px solid #2a4058;border-radius:8px;background:#0c1a2b;color:#b8c9dc;font-size:.75rem}
+.ifp-check b{color:#91a4bd}.ifp-check.pass b{color:#4ade80}.ifp-check.wait b{color:#fbbf24}
+.ifp-footnote{margin-top:15px;color:#91a4bd;font-size:.74rem}
+#institutional-footprint{scroll-margin-top:76px}
+@media(max-width:700px){.ifp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ifp-checks{grid-template-columns:repeat(2,minmax(0,1fr))}.ifp-section{padding:14px}}
+@media(max-width:420px){.ifp-grid,.ifp-options-grid,.ifp-checks{grid-template-columns:1fr}.ifp-classification strong{font-size:1.05rem}}
