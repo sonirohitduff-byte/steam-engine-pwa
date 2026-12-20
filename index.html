@@ -292,6 +292,119 @@ footer { color:#8298b2 !important; }
   @keyframes seTabIn{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
   @media(max-width:650px){.se-tab-nav{padding:7px 8px}.se-tab{padding:9px 11px;font-size:12px}}
 </style>
+
+<style id="steam-engine-light-theme">
+/* STEAM ENGINE — high-contrast light theme */
+:root{
+  color-scheme:light;
+  --se-bg:#f3f7fc;--se-panel:#ffffff;--se-panel-2:#f8fbff;
+  --se-line:#cbd9ea;--se-text:#142b4d;--se-muted:#52657f;
+  --se-blue:#1268d8;--se-green:#15803d;--se-red:#dc2626;
+}
+html{background:#f3f7fc!important;color-scheme:light}
+body{
+  background:linear-gradient(180deg,#f8fbff 0%,#edf4fc 100%)!important;
+  color:#172b4d!important;
+}
+header{
+  background:#fff!important;border-bottom:1px solid #d6e2f0!important;
+  box-shadow:0 3px 14px rgba(25,55,90,.07)!important;
+}
+header h1{color:#102a50!important;letter-spacing:2px!important}
+header h1::before{color:#1672df!important}
+header p{color:#52657f!important}
+main{max-width:1440px!important}
+.se-tab-nav{
+  background:rgba(248,251,255,.97)!important;border-bottom:1px solid #cbd9ea!important;
+  box-shadow:0 4px 14px rgba(25,55,90,.08)!important;
+}
+.se-tab{color:#304763!important;border-color:transparent!important}
+.se-tab:hover{background:#e8f1fc!important;color:#123b70!important}
+.se-tab.active{
+  background:#1769d2!important;color:#fff!important;border-color:#1769d2!important;
+  box-shadow:0 2px 7px rgba(23,105,210,.2)!important;
+}
+.card,.market-panel,.market-card{
+  background:#fff!important;color:#172b4d!important;
+  border:1px solid #cfdded!important;
+  box-shadow:0 4px 16px rgba(30,64,105,.07)!important;
+}
+.card h2,.card h3,.market-panel h2,.market-card h2,.market-card h3{
+  color:#16345c!important;
+}
+.card p,.market-caption,.chart-foot,.muted-line,.market-card small{
+  color:#52657f!important;
+}
+.card span{color:#405875}
+.market-price{color:#142b4d!important}
+.market-status,#market-status{background:#fff4d6!important;color:#8a5700!important}
+.dis-card,.kmi-index-card,.dis-tf,.kmi-expand,.kmi-indicator{
+  background:#f8fbff!important;border-color:#cfdded!important;color:#172b4d!important;
+}
+.dis-subtitle,.dis-muted,.kmi-subtitle,.kmi-muted,.kmi-indicator span{
+  color:#52657f!important;
+}
+.dis-refresh,.kmi-refresh{
+  background:#edf5ff!important;border-color:#b9cee8!important;color:#174b88!important;
+}
+.dis-refresh:hover,.kmi-refresh:hover{background:#deedff!important}
+.additional-info{color:#172b4d!important}
+.additional-info>summary{color:#16345c!important}
+.additional-note{color:#52657f!important}
+.detailed-analysis>summary{color:#16345c!important}
+.detailed-analysis>summary span{color:#52657f!important}
+.detailed-analysis-body{border-color:#d5e1ef!important}
+#history-data table,#candle-data table,#nifty-candle-data table,
+#sensex-candle-data table,#probability-table table{
+  background:#fff!important;color:#172b4d!important;
+}
+#history-data th,#candle-data th,#nifty-candle-data th,
+#sensex-candle-data th,#probability-table th{
+  background:#e7f0fb!important;color:#17385f!important;border-color:#cbd9ea!important;
+}
+#history-data td,#candle-data td,#nifty-candle-data td,
+#sensex-candle-data td,#probability-table td{
+  color:#263f5f!important;border-color:#e0e8f2!important;
+}
+#history-data tr:nth-child(even),#candle-data tr:nth-child(even),
+#nifty-candle-data tr:nth-child(even),#sensex-candle-data tr:nth-child(even),
+#probability-table tbody tr:nth-child(even){background:#f5f9fe!important}
+#history-data tr:hover,#candle-data tr:hover,#probability-table tbody tr:hover{
+  background:#eaf3ff!important
+}
+.prob-pattern-card{
+  background:#fff!important;border-color:#cbd9ea!important;
+  box-shadow:0 4px 14px rgba(30,64,105,.07)!important;
+}
+.prob-pattern-heading{background:#f0f6fd!important;border-color:#d5e1ef!important}
+.prob-pattern-title-wrap h3{color:#16345c!important}
+.prob-pattern-title-wrap p{color:#52657f!important}
+.pattern-candle{background:#f7fbff!important;border-color:#c5d5e8!important}
+.prob-pattern-badge,.evidence-chip{
+  color:#17518e!important;background:#eaf3ff!important;border-color:#c4d8ef!important;
+}
+.prob-pattern-table th{background:#e7f0fb!important;color:#17385f!important;border-color:#cbd9ea!important}
+.prob-pattern-table td{color:#263f5f!important;border-color:#e0e8f2!important}
+.prob-pattern-table tbody tr:nth-child(even){background:#f5f9fe!important}
+.prob-pattern-table tbody tr:hover{background:#eaf3ff!important}
+.prob-index{color:#17385f!important}
+.prob-pattern-table .up-cell,.prob-pattern-table .accuracy-cell{color:#15803d!important}
+.prob-pattern-table .down-cell{color:#dc2626!important}
+.prob-pattern-table .pending-cell{color:#a16207!important}
+.prob-empty{background:#f8fbff!important;border-color:#b9cee8!important;color:#52657f!important}
+.prob-index-section{background:#f8fbff!important;border-color:#cbd9ea!important}
+.prob-index-section-heading{border-color:#d5e1ef!important}
+.prob-index-section-heading h2{color:#16345c!important}
+.prob-index-section-heading p{color:#52657f!important}
+.prob-index-section-tag{background:#eaf3ff!important;color:#17518e!important;border-color:#c4d8ef!important}
+footer{color:#63758d!important}
+button,select,input{color:#17385f}
+@media(prefers-reduced-motion:no-preference){
+  .card,.market-panel,.prob-pattern-card{transition:box-shadow .15s ease,border-color .15s ease}
+  .card:hover,.market-panel:hover,.prob-pattern-card:hover{border-color:#aac5e5!important}
+}
+</style>
+
 </head>
 <body data-page="home">
   <header id="top">
