@@ -289,6 +289,7 @@ footer { color:#8298b2 !important; }
         <a href="#nifty-panel">NIFTY</a>
         <a href="#sensex-panel">SENSEX</a>
         <a href="#market-overview">Overview</a>
+        <a href="#institutional-footprint">OI / Institutional</a>
         <a href="#detailed-analysis">Analysis</a>
         <a href="#probability-analysis">Probability</a>
         <a href="#additional-information">More</a>
@@ -378,6 +379,36 @@ footer { color:#8298b2 !important; }
         </div>
       </div>
       <p class="overview-threshold">Breadth: <b>Advancing % अधिक = Bullish</b> · Declining % अधिक = Bearish · बराबर = Neutral.</p>
+    </section>
+
+    <section class="card ifp-section" id="institutional-footprint">
+      <div class="ifp-heading">
+        <div><h2>OI &amp; INSTITUTIONAL FOOTPRINT</h2><p class="ifp-subtitle">NIFTY Futures · ATM Option Chain · RVOL · VWAP</p></div>
+        <button class="ifp-refresh" id="ifp-refresh" type="button">Refresh</button>
+      </div>
+      <p class="ifp-status" id="ifp-status" aria-live="polite">Waiting for latest saved snapshot...</p>
+      <div class="ifp-classification" id="ifp-classification">
+        <span class="ifp-label">INSTITUTIONAL CLASSIFICATION</span>
+        <strong id="ifp-classification-value">WAITING FOR DATA</strong>
+        <p id="ifp-reason">No snapshot has been loaded yet.</p>
+      </div>
+      <div class="ifp-grid">
+        <article class="ifp-card"><span>Futures Price</span><strong id="ifp-futures-price">--</strong><small id="ifp-futures-symbol">NIFTY Futures</small></article>
+        <article class="ifp-card"><span>Futures Open Interest</span><strong id="ifp-futures-oi">--</strong><small id="ifp-futures-oi-change">Change: --</small></article>
+        <article class="ifp-card"><span>Futures Volume</span><strong id="ifp-futures-volume">--</strong><small>Latest quote volume</small></article>
+        <article class="ifp-card"><span>Futures Session VWAP</span><strong id="ifp-vwap">--</strong><small id="ifp-vwap-state">Price vs own VWAP: --</small></article>
+        <article class="ifp-card"><span>Same-Time RVOL</span><strong id="ifp-rvol">--</strong><small id="ifp-rvol-samples">Historical samples: --</small></article>
+        <article class="ifp-card"><span>NIFTY Spot LTP</span><strong id="ifp-spot">--</strong><small>Option-chain underlying</small></article>
+      </div>
+      <h3 class="ifp-subheading">ATM OPTION CHAIN</h3>
+      <p class="ifp-atm-line" id="ifp-atm-line">ATM Strike: -- · Expiry: --</p>
+      <div class="ifp-grid ifp-options-grid">
+        <article class="ifp-card ifp-ce"><span>ATM Call (CE) Premium</span><strong id="ifp-ce-premium">--</strong><small id="ifp-ce-oi">OI: --</small><small id="ifp-ce-change">Premium / OI change: --</small></article>
+        <article class="ifp-card ifp-pe"><span>ATM Put (PE) Premium</span><strong id="ifp-pe-premium">--</strong><small id="ifp-pe-oi">OI: --</small><small id="ifp-pe-change">Premium / OI change: --</small></article>
+      </div>
+      <h3 class="ifp-subheading">CONFIRMATION CHECKS</h3>
+      <div class="ifp-checks" id="ifp-checks"><span>Waiting for snapshot...</span></div>
+      <p class="ifp-footnote">Research-only heuristic. This does not identify actual participants or prove institutional orders, and is not a trading instruction. Snapshot refresh is controlled by the Cloudflare Worker schedule.</p>
     </section>
 
     <details class="card detailed-analysis" id="detailed-analysis">
@@ -763,6 +794,64 @@ footer { color:#8298b2 !important; }
       refreshButton.addEventListener("click", load);
       load();
       window.setInterval(() => { if (!document.hidden) load(); }, 60000);
+    })();
+  </script>
+
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/institutional-footprint/latest";
+      const $ = id => document.getElementById(id);
+      const status = $("ifp-status"), refresh = $("ifp-refresh");
+      if (!status || !refresh) return;
+      const safe = value => String(value ?? "--").replace(/[&<>\"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const num = (value, digits=2) => value === null || value === undefined || !Number.isFinite(Number(value)) ? "--" : Number(value).toLocaleString("en-IN", {maximumFractionDigits:digits, minimumFractionDigits:digits});
+      const signed = value => value === null || value === undefined || !Number.isFinite(Number(value)) ? "--" : `${Number(value)>0?"+":""}${Number(value).toFixed(2)}%`;
+      const set = (id, value) => { const el=$(id); if(el) el.textContent=value; };
+      const checkNames = {futures_long_build:"Futures long build",futures_short_build:"Futures short build",option_bullish_confirmation:"Options bullish confirmation",option_bearish_confirmation:"Options bearish confirmation",futures_above_own_vwap:"Futures above own VWAP",futures_below_own_vwap:"Futures below own VWAP",spot_price_confirms_up:"Spot confirms upward move",spot_price_confirms_down:"Spot confirms downward move",rvol_threshold_met:"RVOL threshold ≥ 1.20"};
+      function render(payload) {
+        if (!payload || !payload.success) throw new Error(payload?.error || "API returned an unsuccessful response");
+        const s = payload.snapshot;
+        if (!s) {
+          set("ifp-classification-value","WAITING FOR DATA");
+          set("ifp-reason",payload.message || "Waiting for the first scheduled snapshot.");
+          status.textContent="Worker API connected · No saved snapshot yet.";
+          return;
+        }
+        const result = s;
+        const snapshot = result.snapshot || {};
+        const changes = result.changes_pct || {};
+        const checks = result.checks || {};
+        set("ifp-classification-value",result.classification || "No Clear Institutional Activity");
+        set("ifp-reason",result.reason || "No classification reason supplied.");
+        set("ifp-futures-price",num(snapshot.futures_price));
+        set("ifp-futures-symbol",snapshot.futures_trading_symbol || "NIFTY Futures");
+        set("ifp-futures-oi",num(snapshot.futures_oi,0));
+        set("ifp-futures-oi-change",`Change: ${signed(changes.futures_oi_pct)}`);
+        set("ifp-futures-volume",num(snapshot.futures_quote_volume,0));
+        set("ifp-vwap",num(snapshot.futures_session_vwap));
+        set("ifp-vwap-state",checks.futures_above_own_vwap ? "Above own VWAP" : checks.futures_below_own_vwap ? "Below own VWAP" : "VWAP confirmation unavailable");
+        set("ifp-rvol",snapshot.rvol_same_time == null ? "--" : `${num(snapshot.rvol_same_time,2)}x`);
+        set("ifp-rvol-samples",`Historical samples: ${snapshot.rvol_samples ?? "--"}`);
+        set("ifp-spot",num(snapshot.spot_ltp));
+        set("ifp-atm-line",`ATM Strike: ${num(snapshot.atm_strike,0)} · Option Expiry: ${snapshot.option_expiry || "--"} · Futures Expiry: ${snapshot.futures_expiry || "--"}`);
+        set("ifp-ce-premium",num(snapshot.atm_ce_premium)); set("ifp-ce-oi",`OI: ${num(snapshot.atm_ce_oi,0)}`);
+        set("ifp-ce-change",`Premium change: ${signed(changes.ce_premium_pct)} · OI change: ${signed(changes.ce_oi_pct)}`);
+        set("ifp-pe-premium",num(snapshot.atm_pe_premium)); set("ifp-pe-oi",`OI: ${num(snapshot.atm_pe_oi,0)}`);
+        set("ifp-pe-change",`Premium change: ${signed(changes.pe_premium_pct)} · OI change: ${signed(changes.pe_oi_pct)}`);
+        const checkHtml = Object.entries(checkNames).map(([key,label]) => `<span class="ifp-check ${checks[key] ? "pass" : "wait"}"><b>${checks[key] ? "✓" : "—"}</b>${safe(label)}</span>`).join("");
+        $("ifp-checks").innerHTML = checkHtml || "<span>No checks available</span>";
+        const age = payload.snapshot_age_minutes == null ? "Age unavailable" : `Snapshot age ${num(payload.snapshot_age_minutes)} min`;
+        const time = snapshot.snapshot_time_ist ? ` · Updated ${safe(snapshot.snapshot_time_ist)} IST` : "";
+        status.textContent = `${result.evidence_status || payload.status || "Snapshot loaded"} · ${age}${time}`;
+      }
+      async function load() {
+        refresh.disabled=true; status.textContent="Loading latest saved snapshot...";
+        try { const response=await fetch(endpoint,{cache:"no-store"}); const payload=await response.json(); if(!response.ok) throw new Error(payload.error || `HTTP ${response.status}`); render(payload); }
+        catch(error) { status.textContent=`Institutional Footprint unavailable: ${error.message}`; set("ifp-classification-value","DATA UNAVAILABLE"); set("ifp-reason","Check Worker deployment and D1 snapshot availability."); }
+        finally { refresh.disabled=false; }
+      }
+      refresh.addEventListener("click",load); load(); window.setInterval(()=>{if(!document.hidden)load();},60000);
     })();
   </script>
 
