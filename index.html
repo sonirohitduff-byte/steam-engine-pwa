@@ -421,6 +421,64 @@ button,select,input{color:#17385f}
 .trade-decision-note{margin:12px 0 0;color:#52657f;font-size:.8rem;line-height:1.5}
 @media(max-width:650px){.trade-decision-grid{grid-template-columns:1fr}.trade-decision-card{padding:14px}.trade-decision-item span{font-size:.86rem}.trade-decision-item strong{font-size:.82rem}}
 </style>
+  <style id="ifp-confirmation-check-layout">
+    /* Only the IFP confirmation-check presentation is adjusted here. */
+    #ifp-checks.ifp-check-columns{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:16px;
+      align-items:stretch;
+    }
+    #ifp-checks .ifp-check-group{
+      min-width:0;
+      padding:15px;
+      border:1px solid #cbd9ea;
+      border-radius:12px;
+      background:#f8fbff;
+    }
+    #ifp-checks .ifp-check-group.bullish{border-top:4px solid #15803d}
+    #ifp-checks .ifp-check-group.bearish{border-top:4px solid #dc2626}
+    #ifp-checks .ifp-check-group h4{
+      margin:0 0 10px;
+      font-size:1rem;
+      line-height:1.35;
+      font-weight:900;
+      color:#16345c;
+    }
+    #ifp-checks .ifp-check{
+      display:flex;
+      align-items:flex-start;
+      gap:10px;
+      min-width:0;
+      margin:8px 0 0;
+      padding:10px 11px;
+      border:1px solid #d5e1ef;
+      border-radius:8px;
+      background:#fff;
+      color:#243b59;
+      font-size:clamp(.9rem,1.15vw,1rem);
+      line-height:1.45;
+      font-weight:750;
+      overflow-wrap:anywhere;
+    }
+    #ifp-checks .ifp-check b{
+      flex:0 0 22px;
+      width:22px;
+      height:22px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:50%;
+      font-size:.95rem;
+      font-weight:900;
+    }
+    #ifp-checks .ifp-check.pass b{background:#dcfce7;color:#166534}
+    #ifp-checks .ifp-check.wait b{background:#e8eef6;color:#475569}
+    @media(max-width:650px){
+      #ifp-checks.ifp-check-columns{grid-template-columns:1fr;gap:12px}
+      #ifp-checks .ifp-check-group{padding:12px}
+    }
+  </style>
 </head>
 <body data-page="home">
   <header id="top">
@@ -568,7 +626,7 @@ button,select,input{color:#17385f}
             <div class="trade-decision-item"><span>Entry Confirmation</span><strong id="trade-sensex-entry">WAITING</strong></div>
           </article>
         </div>
-        <p class="trade-decision-note">This is a researched based system, build by Tanuja Soni Varadia RTS</p>
+        <p class="trade-decision-note">This is a researched based system, build by Tanuja Soni Varadia RTS · With help of ChatGPT</p>
       </section>
     </section>
 
@@ -1009,8 +1067,26 @@ button,select,input{color:#17385f}
         set("ifp-ce-change",`Premium change: ${signed(changes.ce_premium_pct)} · OI change: ${signed(changes.ce_oi_pct)}`);
         set("ifp-pe-premium",num(snapshot.atm_pe_premium)); set("ifp-pe-oi",`OI: ${num(snapshot.atm_pe_oi,0)}`);
         set("ifp-pe-change",`Premium change: ${signed(changes.pe_premium_pct)} · OI change: ${signed(changes.pe_oi_pct)}`);
-        const checkHtml = Object.entries(checkNames).map(([key,label]) => `<span class="ifp-check ${checks[key] ? "pass" : "wait"}"><b>${checks[key] ? "✓" : "—"}</b>${safe(label)}</span>`).join("");
-        $("ifp-checks").innerHTML = checkHtml || "<span>No checks available</span>";
+        const bullishChecks = [
+          ["futures_long_build", "Futures Long Build"],
+          ["option_bullish_confirmation", "Options Bullish Confirmation"],
+          ["futures_above_own_vwap", "Futures Above Own VWAP"],
+          ["spot_price_confirms_up", "Spot Confirms Upward Move"],
+          ["rvol_threshold_met", "RVOL Threshold ≥ 1.20"]
+        ];
+        const bearishChecks = [
+          ["futures_short_build", "Futures Short Build"],
+          ["option_bearish_confirmation", "Options Bearish Confirmation"],
+          ["futures_below_own_vwap", "Futures Below Own VWAP"],
+          ["spot_price_confirms_down", "Spot Confirms Downward Move"],
+          ["rvol_threshold_met", "RVOL Threshold ≥ 1.20"]
+        ];
+        const renderCheck = ([key, label]) =>
+          `<span class="ifp-check ${checks[key] ? "pass" : "wait"}"><b>${checks[key] ? "✓" : "—"}</b><span>${safe(label)}</span></span>`;
+        $("ifp-checks").classList.add("ifp-check-columns");
+        $("ifp-checks").innerHTML =
+          `<section class="ifp-check-group bullish"><h4>🐂 BULLISH CONFIRMATION</h4>${bullishChecks.map(renderCheck).join("")}</section>` +
+          `<section class="ifp-check-group bearish"><h4>🐻 BEARISH CONFIRMATION</h4>${bearishChecks.map(renderCheck).join("")}</section>`;
         const age = payload.snapshot_age_minutes == null ? "Age unavailable" : `Snapshot age ${num(payload.snapshot_age_minutes)} min`;
         const time = snapshot.snapshot_time_ist ? ` · Updated ${safe(snapshot.snapshot_time_ist)} IST` : "";
         status.textContent = `${result.evidence_status || payload.status || "Snapshot loaded"} · ${age}${time} · Worker target: 2 min`;
