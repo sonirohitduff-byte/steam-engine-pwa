@@ -479,6 +479,26 @@ button,select,input{color:#17385f}
       #ifp-checks .ifp-check-group{padding:12px}
     }
   </style>
+
+<style id="steam-engine-unified-decision-style">
+.unified-section{margin:18px 0;border:1px solid #cbd9ea;border-radius:14px;padding:18px;background:#fff}
+.unified-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.unified-heading h2{margin:0;color:#17385f;font-size:1.15rem;font-weight:900;letter-spacing:.035em}
+.unified-heading p{margin:5px 0 0;color:#64748b;font-size:.83rem}
+.unified-refresh{border:1px solid #9bb8d8;border-radius:8px;padding:8px 12px;background:#edf5ff;color:#174b80;font-weight:800;cursor:pointer}
+.unified-status{margin:12px 0;color:#64748b;font-size:.82rem}
+.unified-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.unified-card{min-width:0;border:1px solid #d5e1ef;border-radius:12px;padding:15px;background:#f9fbfe}
+.unified-card h3{margin:0 0 10px;color:#17385f;font-size:1rem}
+.unified-decision-value{font-size:1.5rem;font-weight:950;letter-spacing:.035em;color:#64748b}
+.unified-decision-value.bullish{color:#16834b}.unified-decision-value.bearish{color:#c43d3d}.unified-decision-value.wait{color:#a36a08}
+.unified-meta{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #e2eaf3;font-size:.84rem}
+.unified-meta span{color:#64748b}.unified-meta strong{text-align:right;color:#263f5e}
+.unified-conflicts{margin:10px 0 0;padding-left:18px;color:#a35b14;font-size:.8rem;line-height:1.45}
+.unified-note{margin:12px 0 0;color:#64748b;font-size:.78rem;line-height:1.5}
+@media(max-width:650px){.unified-grid{grid-template-columns:1fr}.unified-card{padding:13px}}
+</style>
+
 </head>
 <body data-page="home">
   <header id="top">
@@ -576,6 +596,20 @@ button,select,input{color:#17385f}
         </div>
       </div>
       <p class="overview-threshold">Breadth: <b>Advancing % Growth = Bullish</b> · Declining % Growth = Bearish · Growth = Neutral.</p>
+    </section>
+
+
+    <section class="unified-section" id="unified-decision" aria-label="Unified market decision">
+      <div class="unified-heading">
+        <div><h2>UNIFIED DECISION</h2><p>DIS · KMI · Institutional Footprint · MFS confluence</p></div>
+        <button class="unified-refresh" id="unified-refresh" type="button">Refresh</button>
+      </div>
+      <p class="unified-status" id="unified-status" aria-live="polite">Connecting to Unified Decision Engine...</p>
+      <div class="unified-grid" id="unified-cards">
+        <article class="unified-card"><h3>NIFTY 50</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
+        <article class="unified-card"><h3>SENSEX</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
+      </div>
+      <p class="unified-note">Directional research confluence, not a probability or trade instruction. Market direction and entry confirmation are separate. WAIT is used when core signals conflict or data quality is insufficient.</p>
     </section>
 
     <section class="card ifp-section" id="institutional-footprint">
@@ -703,6 +737,62 @@ button,select,input{color:#17385f}
   <footer>
     <p>STEAM ENGINE | Research Only | No Auto Orders</p>
   </footer>
+
+
+  <script>
+    (() => {
+      const endpoint = "https://steam-engine-api.sonitanuja-28.workers.dev/api/unified-decision";
+      const status = document.getElementById("unified-status");
+      const cards = document.getElementById("unified-cards");
+      const refresh = document.getElementById("unified-refresh");
+      if (!status || !cards || !refresh) return;
+      const safe = value => String(value ?? "--").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      const fmt = value => value == null || !Number.isFinite(Number(value)) ? "--" : Number(value).toFixed(1);
+      function renderOne(item) {
+        const decision = String(item.decision || "WAIT").toUpperCase();
+        const cls = decision === "BULLISH" ? "bullish" : decision === "BEARISH" ? "bearish" : "wait";
+        const modules = item.modules || {};
+        const directionLabel = value => value === "UP" ? "Bullish" : value === "DOWN" ? "Bearish" : value || "Unavailable";
+        const moduleRows = [
+          ["DIS", `${directionLabel(modules.DIS?.direction)} · ${modules.DIS?.score == null ? "--" : fmt(modules.DIS.score)+"/100"} · ${modules.DIS?.status || "Unavailable"}`],
+          ["KMI", `${directionLabel(modules.KMI?.direction)} · ${modules.KMI?.directional_points == null ? "--" : fmt(modules.KMI.directional_points)+"/95"} · ${modules.KMI?.status || "Unavailable"}`],
+          ["Institutional", `${modules.IFP?.status === "NOT_APPLICABLE" ? "Not applicable" : directionLabel(modules.IFP?.direction)+" · "+(modules.IFP?.status || "Unavailable")}`],
+          ["MFS", `${modules.MFS?.status === "RECENT_CONFIRMATION" ? directionLabel(modules.MFS.direction)+" · Recent" : modules.MFS?.status || "Unavailable"}`]
+        ];
+        const rows = moduleRows.map(([label,value]) => `<div class="unified-meta"><span>${safe(label)}</span><strong>${safe(value)}</strong></div>`).join("");
+        const conflicts = Array.isArray(item.conflicts) && item.conflicts.length
+          ? `<ul class="unified-conflicts">${item.conflicts.map(x=>`<li>${safe(x)}</li>`).join("")}</ul>`
+          : `<p class="unified-note">No active module conflict detected.</p>`;
+        const c = item.confluence || {}, q = item.data_quality || {};
+        return `<article class="unified-card">
+          <h3>${safe(item.market_index)}</h3>
+          <div class="unified-decision-value ${cls}">${safe(decision)}</div>
+          <div class="unified-meta"><span>Confidence</span><strong>${safe(item.confidence || "LOW")}</strong></div>
+          <div class="unified-meta"><span>Confluence</span><strong>${safe(c.agreeing_modules ?? 0)} / ${safe(c.directional_modules ?? 0)} directional modules agree</strong></div>
+          <div class="unified-meta"><span>Data Quality</span><strong>${safe(fmt(q.score))}/100 · ${safe(q.status || "UNKNOWN")}</strong></div>
+          <div class="unified-meta"><span>Signed Score</span><strong>${safe(fmt(item.signed_confluence_score))} · Not probability</strong></div>
+          ${rows}${conflicts}
+          <div class="unified-meta"><span>Entry Confirmation</span><strong>${safe(item.entry_confirmation || "WAITING")}</strong></div>
+          <p class="unified-note">${safe(item.entry_confirmation_note || "Entry confirmation unavailable.")}</p>
+        </article>`;
+      }
+      async function load() {
+        refresh.disabled = true; status.textContent = "Calculating module confluence...";
+        try {
+          const response = await fetch(endpoint,{cache:"no-store"});
+          const data = await response.json();
+          if (!response.ok || !data.success) throw new Error(data.message || data.error || `HTTP ${response.status}`);
+          const indices = data.indices || {};
+          cards.innerHTML = ["NIFTY 50","SENSEX"].map(key => indices[key] ? renderOne(indices[key]) : `<article class="unified-card"><h3>${safe(key)}</h3><div class="unified-decision-value wait">WAIT</div><p>Decision data unavailable.</p></article>`).join("");
+          status.textContent = `Unified Decision API connected · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST · Rule-based research score, not probability.`;
+        } catch(error) {
+          cards.innerHTML = `<article class="unified-card"><h3>UNIFIED DECISION UNAVAILABLE</h3><p>${safe(error.message)}</p></article>`;
+          status.textContent = "Unified Decision API unavailable · Check Worker deployment and browser console.";
+        } finally { refresh.disabled = false; }
+      }
+      refresh.addEventListener("click",load); load(); window.setInterval(()=>{if(!document.hidden)load();},60000);
+    })();
+  </script>
 
   <script src="app.js"></script>
   <script>
@@ -1146,6 +1236,8 @@ button,select,input{color:#17385f}
       const chartGrid = main.querySelector('.market-chart-grid');
       if (overviewSection) overview.appendChild(overviewSection);
       if (chartGrid) overview.appendChild(chartGrid);
+      const unifiedDecision = main.querySelector('#unified-decision');
+      if (unifiedDecision) overview.appendChild(unifiedDecision);
 
       // Keep the complete OI / Option Chain / RVOL / Institutional block together.
       const ifp = main.querySelector('#institutional-footprint');
