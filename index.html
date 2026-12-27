@@ -58,7 +58,7 @@
     .kmi-expand summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px;font-weight:700}
     .kmi-expand summary::-webkit-details-marker{display:none}.kmi-expand summary:after{content:"＋";color:#64748b;flex:0 0 auto;margin-left:5px}
     .kmi-expand[open] summary:after{content:"−"}.kmi-expand.positive summary{background:#dcfce7;color:#166534}
-    .kmi-expand.negative summary{background:#fee2e2;color:#991b1b}.kmi-expand.waiting summary{background:#f1f5f9;color:#64748b}
+    .kmi-expand.negative summary{background:#fee2e2;color:#991b1b}.kmi-expand.neutral summary{background:#fefce8;color:#854d0e}.kmi-expand.waiting summary{background:#f1f5f9;color:#64748b}
     .kmi-summary-right{display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto;min-width:0}
     .kmi-summary-right b{white-space:nowrap}.kmi-summary-score{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
     .kmi-detail-body{padding:10px;border-top:1px solid #e2e8f0}.kmi-score{font-size:1.35rem;font-weight:800;margin:3px 0}
@@ -532,7 +532,7 @@ button,select,input{color:#17385f}
           <div class="overview-mini-meta" id="overview-sensex-kmi">KMI · Waiting for data</div>
         </article>
       </div>
-      <p class="overview-threshold">Weighted /100: <b>55–100 Positive</b> · 45–54 Neutral · 0–44 Negative. DIS direction follows technical confluence.</p>
+      <p class="overview-threshold">Weighted /100: <b>70–100 Strong Positive</b> · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative. DIS direction follows multi-timeframe technical confluence.</p>
 
       <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /95</span></div>
       <div class="overview-kmi-grid">
@@ -553,7 +553,7 @@ button,select,input{color:#17385f}
           <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
         </div>
       </div>
-      <p class="overview-threshold">Directional /75: <b>+8 to +75 Bullish</b> · −7 to +7 Neutral · −8 to −75 Bearish. Weighted /100: 55–100 Positive · 45–54 Neutral · 0–44 Negative.</p>
+      <p class="overview-threshold">Directional /95: <b>above +9.5 Bullish</b> · −9.5 to +9.5 Neutral · below −9.5 Bearish. If Market Breadth is incomplete, only the technical subtotal /75 is shown. Weighted /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
       <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span>Index-wise live constituent analysis</span></div>
       <div class="overview-breadth-index-grid">
         <div class="overview-breadth-card">
@@ -650,7 +650,7 @@ button,select,input{color:#17385f}
         <span class="kmi-score-band neutral-band">45–54 · Neutral</span>
         <span class="kmi-score-band negative-band">30–44 · Negative</span>
         <span class="kmi-score-band strong-negative">0–29 · Strong Negative</span>
-        <p class="score-guide"><b>What is counted:</b> EMA 29 · RSI 23 · ADX 23 · Average Day Change 10 · Weighted Day Change 10 = 95 directional points. ATR /15 is volatility context only; it does not decide bullish or bearish direction.</p>
+        <p class="score-guide"><b>Directional score:</b> EMA 29 · RSI 23 · ADX 23 · Average Day Change 10 · Weighted Day Change 10 = 95 points. RVOL /10 is activity context only and ATR /15 is volatility context only; neither is added to the directional score.</p>
         <details class="kmi-use-guide"><summary>When to use the score — and when to wait</summary>
           <ul>
             <li><b>70–100:</b> Strong positive bias. Look only for a bullish setup if DIS, candle confirmation and nearby support/pivot also agree.</li>
@@ -743,6 +743,13 @@ button,select,input{color:#17385f}
           ? `<details class="dis-details"><summary>Analysis factors</summary><ul>${reasons.map(reason => `<li>${safe(reason)}</li>`).join("")}</ul></details>`
           : "";
         const agreement = metrics.crossIndexAgreement ? "NIFTY-SENSEX agreement" : metrics.crossIndexConflict ? "NIFTY-SENSEX conflict" : "No cross-index confirmation";
+        const coverageCount = Number(metrics.availableTimeframes || Object.keys(timeframes).length || 0);
+        const coveragePct = Number(metrics.timeframeCoveragePct);
+        const coverageText = `Data coverage: ${coverageCount}/4 timeframes${Number.isFinite(coveragePct) ? ` · ${coveragePct.toFixed(1)}% weighted coverage` : ""}`;
+        const breakdown = metrics.scoreBreakdown || {};
+        const crossAdj = Number(breakdown.crossIndexAdjustment || 0);
+        const breadthAdj = Number(breakdown.marketBreadthAdjustment || 0);
+        const signed = value => `${value > 0 ? "+" : ""}${value.toFixed(1)}`;
         const breadth = metrics.marketBreadth || {};
         const breadthHtml = breadth.status === "READY"
           ? `<div class="dis-details"><strong>Market Breadth Confirmation</strong><br>Average Day Change: ${safe(Number(breadth.average_day_change_pct).toFixed(2))}% · Weighted Day Change: ${safe(Number(breadth.weighted_day_change_pct).toFixed(2))}%<br>DIS confidence adjustment: ${safe(Number(breadth.confluence_adjustment) > 0 ? "+" + Number(breadth.confluence_adjustment).toFixed(1) : Number(breadth.confluence_adjustment).toFixed(1))} points</div>`
@@ -750,10 +757,11 @@ button,select,input{color:#17385f}
         return `<article class="dis-card">
           <div class="dis-card-top"><span class="dis-index">${safe(signal.market_index || "Market index")}</span><span class="dis-pill ${directionClass}">${safe(confidence)}</span></div>
           <div class="dis-score-row"><span class="dis-score">${safe(score.toFixed(1))}</span><span class="dis-score-label">/ 100 · ${safe(directionLabel)}</span></div>
-          <p class="dis-score-guide">Confluence Score: 80–100 HIGH · 65–79 MEDIUM · 0–64 LOW (rule-based strength, not win probability)</p>
+          <p class="dis-score-guide">Confluence Score: 80–100 HIGH only with all 4 timeframes · 65–100 MEDIUM with 3 timeframes · 0–64 LOW (rule-based strength, not win probability)</p>
           <div class="dis-meter"><div class="dis-meter-fill ${directionClass}" style="width:${Math.max(0, Math.min(100, score))}%"></div></div>
           <div class="dis-timeframes">${timeframeHtml}</div>
-          <p class="dis-details">${safe(agreement)}</p>
+          <p class="dis-details">${safe(agreement)} · ${safe(coverageText)}</p>
+          <p class="dis-details">Score adjustments: Cross-index ${safe(signed(crossAdj))} · Market Breadth ${safe(signed(breadthAdj))}</p>
           ${breadthHtml}
           ${reasonHtml}
           <p class="dis-muted">Signal time: ${formatTime(signal.signal_time)}</p>
@@ -830,33 +838,40 @@ button,select,input{color:#17385f}
         const state=item?.status||"UNKNOWN";
         const points=item?.points==null?"DATA_INCOMPLETE":`${safe(item.points)}/${safe(item.max_points??"--")}`;
         const shortLabel=label.replace(/ · Volatility only/,"");
-        const key=label.toLowerCase().startsWith("ema")?"ema":label.toLowerCase().startsWith("rsi")?"rsi":label.toLowerCase().startsWith("adx")?"adx":label.toLowerCase().startsWith("average")?"average":label.toLowerCase().startsWith("weighted")?"weighted":"atr";
+        const key=label.toLowerCase().startsWith("ema")?"ema":label.toLowerCase().startsWith("rsi")?"rsi":label.toLowerCase().startsWith("adx")?"adx":label.toLowerCase().startsWith("rvol")?"rvol":label.toLowerCase().startsWith("average")?"average":label.toLowerCase().startsWith("weighted")?"weighted":"atr";
         return `<div class="kmi-indicator kmi-indicator-compact kmi-${key}"><div class="kmi-indicator-line"><strong>${safe(shortLabel)}</strong><span class="kmi-tag ${tagClass(state,direction)}">${safe(direction||state)}</span><b class="kmi-points">${points}</b></div><div class="kmi-indicator-detail">${safe(detail)}</div></div>`;
       }
       function renderTimeframe(label,item){
         if(!item||item.status!=="READY")return `<details class="kmi-expand waiting"><summary><span>${safe(label)}</span><b>WAITING</b></summary><div class="kmi-detail-body">${safe(item?.status||"WAITING_FOR_DATA")}</div></details>`;
-        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},avg=x.average_day_change||{},weighted=x.weighted_day_change||{},atr=x.atr||{};
-        const scoreReady=item.status==="READY"&&item.directional_points!=null&&Number.isFinite(Number(item.directional_points))&&item.weighted_score!=null&&Number.isFinite(Number(item.weighted_score));
-        const positive=scoreReady&&Number(item.weighted_score)>=50,overall=scoreReady?(positive?"POSITIVE":"NEGATIVE"):"INCOMPLETE";
+        const x=item.indicators||{},ema=x.ema||{},rsi=x.rsi||{},adx=x.adx||{},rvol=x.rvol||{},avg=x.average_day_change||{},weighted=x.weighted_day_change||{},atr=x.atr||{};
+        const scoreReady=item.status==="READY"&&item.directional_status==="READY"&&item.directional_points!=null&&Number.isFinite(Number(item.directional_points))&&item.weighted_score!=null&&Number.isFinite(Number(item.weighted_score));
+        const ws=scoreReady?Number(item.weighted_score):NaN;
+        const overall=!scoreReady?"INCOMPLETE":ws>=70?"STRONG POSITIVE":ws>=55?"POSITIVE":ws>=45?"NEUTRAL":ws>=30?"NEGATIVE":"STRONG NEGATIVE";
+        const overallClass=!scoreReady?"waiting":ws>=55?"positive":ws>=45?"neutral":"negative";
         const emaText=ema.value?`EMA20 ${number(ema.value.ema20)} · EMA50 ${number(ema.value.ema50)}`:"Value unavailable";
         const rsiText=rsi.value!=null?`RSI14 ${number(rsi.value,1)}`:"Value unavailable";
         const adxText=adx.value?`ADX14 ${number(adx.value.adx)} · +DI ${number(adx.value.plusDI)} · −DI ${number(adx.value.minusDI)}`:"Value unavailable";
         const avgText=avg.value!=null?`${number(avg.value,3)}% average constituent change`:(avg.status||"Market Breadth unavailable");
         const weightedText=weighted.value!=null?`${number(weighted.value,3)}% weight-adjusted change`:(weighted.status||"Market Breadth unavailable");
+        const rvolText=rvol.value!=null?`${number(rvol.value,2)}x · ${safe(rvol.status||"")}`:(rvol.status||"Value unavailable");
         const atrText=atr.value!=null?`ATR ${number(atr.value)} · ${number(atr.atr_pct,4)}%`:"Value unavailable";
         const scoreText=scoreReady?number(item.weighted_score,1):"--";
-        const directionalMax=75;
-        const directionalScore=scoreReady?(Number(item.directional_points)*directionalMax/95):null;
-        const directionLine=scoreReady?`Directional Score /${directionalMax}: ${number(directionalScore,1)}/${directionalMax}`:`Directional Score: DATA_INCOMPLETE · Technical subtotal ${number(item.technical_subtotal_points,1)}`;
-        return `<details class="kmi-expand ${scoreReady?(positive?"positive":"negative"):"waiting"}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
+        const directionalMax=95;
+        const directionalScore=scoreReady?Number(item.directional_points):null;
+        const technicalOnly=item.technical_subtotal_points!=null&&Number.isFinite(Number(item.technical_subtotal_points));
+        const directionLine=scoreReady?`Combined Directional Score: ${number(directionalScore,1)}/${directionalMax}`:
+          technicalOnly?`Technical subtotal: ${number(item.technical_subtotal_points,1)}/75 · Market Breadth incomplete`:"Directional Score: DATA_INCOMPLETE";
+        const directionalReading=scoreReady?(directionalScore>=28.5?"Strong Bullish":directionalScore>9.5?"Bullish":directionalScore>=-9.5?"Neutral":directionalScore>-28.5?"Bearish":"Strong Bearish"):"Unavailable";
+        return `<details class="kmi-expand ${overallClass}"><summary><span>${safe(label)}</span><span class="kmi-summary-right"><b>${overall}</b><strong class="kmi-summary-score">${scoreText}/100</strong></span></summary><div class="kmi-detail-body">
           <div class="kmi-muted">${directionLine}</div>
-          <p class="score-guide">Directional reading: +8 to +75 Bullish · −7 to +7 Neutral · −8 to −75 Bearish.</p>
+          <p class="score-guide">Directional reading: ${safe(directionalReading)} · Neutral zone −9.5 to +9.5 points on the 95-point scale.</p>
           <p class="score-guide">Weighted Score /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
           <div class="kmi-indicators">
-            ${indicator("EMA · 25",emaText,ema,ema.direction)}${indicator("RSI · 15",rsiText,rsi,rsi.direction)}
-            ${indicator("ADX · 15",adxText,adx,adx.direction)}
+            ${indicator("EMA · 29",emaText,ema,ema.direction)}${indicator("RSI · 23",rsiText,rsi,rsi.direction)}
+            ${indicator("ADX · 23",adxText,adx,adx.direction)}
             ${indicator("Average Day Change · 10",avgText,avg,avg.direction)}
             ${indicator("Weighted Day Change · 10",weightedText,weighted,weighted.direction)}
+            ${indicator("RVOL · Activity only",rvolText,rvol,"ACTIVITY")}
             ${indicator("ATR · Volatility only",atrText,atr,"VOLATILITY")}
           </div><p class="kmi-muted kmi-meta">${formatTime(item.candle_time)} · Market Breadth ${safe(item.market_breadth_status||"UNKNOWN")}</p>
         </div></details>`;
@@ -872,7 +887,8 @@ button,select,input{color:#17385f}
           cards.innerHTML=[renderIndex("NIFTY 50",nifty||{}),renderIndex("SENSEX",sensex||{})].join("");
           for (const [key, indexData] of [["nifty",nifty],["sensex",sensex]]) {
             const frame = indexData?.["5 Minute"] || indexData?.["10 Minute"];
-            const ready = frame?.status === "READY" && frame?.directional_points != null && frame?.weighted_score != null;
+            const ready = frame?.status === "READY" && frame?.directional_status === "READY" && frame?.directional_points != null && frame?.weighted_score != null;
+            const technicalReady = frame?.status === "READY" && frame?.technical_subtotal_points != null && Number.isFinite(Number(frame.technical_subtotal_points));
             const directional = document.getElementById(`overview-${key}-directional`);
             const weighted = document.getElementById(`overview-${key}-weighted`);
             const state = document.getElementById(`overview-${key}-kmi-state`);
@@ -880,15 +896,15 @@ button,select,input{color:#17385f}
             const directionalReading = document.getElementById(`overview-${key}-directional-reading`);
             const weightedKmi = document.getElementById(`overview-${key}-weighted-kmi`);
             const weightedReading = document.getElementById(`overview-${key}-weighted-reading`);
-            const rawDirectional = Number(frame?.directional_points), dp = rawDirectional * 75 / 95, ws = Number(frame?.weighted_score);
+            const dp = Number(frame?.directional_points), technicalPoints = Number(frame?.technical_subtotal_points), ws = Number(frame?.weighted_score);
             const directionalReady = ready && Number.isFinite(dp);
-            const weightedReady = frame?.weighted_score != null && Number.isFinite(ws);
-            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/75` : "--";
+            const weightedReady = ready && Number.isFinite(ws);
+            if (directional) directional.textContent = directionalReady ? `${dp > 0 ? "+" : ""}${number(dp,1)}/95` : technicalReady ? `Tech ${number(technicalPoints,1)}/75` : "--";
             if (weighted) weighted.textContent = weightedReady ? number(ws,1) : "--";
             if (weightedKmi) weightedKmi.textContent = weightedReady ? `${number(ws,1)}/100` : "--";
-            if (directionalReading) directionalReading.textContent = !directionalReady ? "Directional score incomplete" : dp >= 30 ? "Strong Bullish" : dp >= 8 ? "Bullish" : dp > -8 ? "Neutral" : dp > -30 ? "Bearish" : "Strong Bearish";
-            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : "Negative";
-            if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : "KMI incomplete · Check Details";
+            if (directionalReading) directionalReading.textContent = !directionalReady ? (technicalReady ? "Technical subtotal only · Breadth pending" : "Directional score incomplete") : dp >= 28.5 ? "Strong Bullish" : dp > 9.5 ? "Bullish" : dp >= -9.5 ? "Neutral" : dp > -28.5 ? "Bearish" : "Strong Bearish";
+            if (weightedReading) weightedReading.textContent = !weightedReady ? "Weighted score incomplete" : ws >= 70 ? "Strong Positive" : ws >= 55 ? "Positive" : ws >= 45 ? "Neutral" : ws >= 30 ? "Negative" : "Strong Negative";
+            if (state) state.textContent = ready ? "EMA · RSI · ADX · Breadth ready" : technicalReady ? "Technical indicators ready · Breadth incomplete" : "KMI incomplete · Check Details";
             if (meta) meta.textContent = weightedReady ? `KMI 5m · ${number(ws,1)}/100` : "KMI · Waiting for complete data";
           }
           const available=[nifty,sensex].filter(Boolean).length;
