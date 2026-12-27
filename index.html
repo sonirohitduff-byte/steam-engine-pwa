@@ -1233,13 +1233,13 @@ button,select,input{color:#17385f}
       const derivatives = makePanel('derivatives', 'Derivatives and Institutional');
       const probability = makePanel('probability', 'Probability on Candle Pattern');
 
-      // Overview: market overview first, followed by both index charts.
+      // Overview order: Unified Decision first, then Market Overview, then both index charts.
+      const unifiedDecision = main.querySelector('#unified-decision');
       const overviewSection = main.querySelector('#market-overview');
       const chartGrid = main.querySelector('.market-chart-grid');
+      if (unifiedDecision) overview.appendChild(unifiedDecision);
       if (overviewSection) overview.appendChild(overviewSection);
       if (chartGrid) overview.appendChild(chartGrid);
-      const unifiedDecision = main.querySelector('#unified-decision');
-      if (unifiedDecision) overview.appendChild(unifiedDecision);
 
       // Keep the complete OI / Option Chain / RVOL / Institutional block together.
       const ifp = main.querySelector('#institutional-footprint');
