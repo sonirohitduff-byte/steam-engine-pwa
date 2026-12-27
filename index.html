@@ -516,6 +516,19 @@ button,select,input{color:#17385f}
 
 
   <main>
+    <section class="unified-section" id="unified-decision" aria-label="Unified market decision">
+      <div class="unified-heading">
+        <div><h2>UNIFIED DECISION</h2><p>DIS · KMI · Institutional Footprint · MFS confluence</p></div>
+        <button class="unified-refresh" id="unified-refresh" type="button">Refresh</button>
+      </div>
+      <p class="unified-status" id="unified-status" aria-live="polite">Connecting to Unified Decision Engine...</p>
+      <div class="unified-grid" id="unified-cards">
+        <article class="unified-card"><h3>NIFTY 50</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
+        <article class="unified-card"><h3>SENSEX</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
+      </div>
+      <p class="unified-note">Directional research confluence, not a probability or trade instruction. Market direction and entry confirmation are separate. WAIT is used when core signals conflict or data quality is insufficient.</p>
+    </section>
+
     <section class="market-chart-grid" aria-label="NIFTY and SENSEX market charts">
       <article class="market-panel card" id="nifty-panel">
         <div class="market-panel-heading"><h2>NIFTY 50</h2><span id="nifty-status" class="market-status">Connecting...</span></div>
@@ -599,18 +612,7 @@ button,select,input{color:#17385f}
     </section>
 
 
-    <section class="unified-section" id="unified-decision" aria-label="Unified market decision">
-      <div class="unified-heading">
-        <div><h2>UNIFIED DECISION</h2><p>DIS · KMI · Institutional Footprint · MFS confluence</p></div>
-        <button class="unified-refresh" id="unified-refresh" type="button">Refresh</button>
-      </div>
-      <p class="unified-status" id="unified-status" aria-live="polite">Connecting to Unified Decision Engine...</p>
-      <div class="unified-grid" id="unified-cards">
-        <article class="unified-card"><h3>NIFTY 50</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
-        <article class="unified-card"><h3>SENSEX</h3><div class="unified-decision-value wait">WAIT</div><p>Waiting for module data...</p></article>
-      </div>
-      <p class="unified-note">Directional research confluence, not a probability or trade instruction. Market direction and entry confirmation are separate. WAIT is used when core signals conflict or data quality is insufficient.</p>
-    </section>
+
 
     <section class="card ifp-section" id="institutional-footprint">
       <div class="ifp-heading">
