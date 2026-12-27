@@ -546,70 +546,7 @@ button,select,input{color:#17385f}
       </article>
     </section>
 
-    <section class="card market-overview" id="market-overview">
-      <div class="overview-heading">
-        <div><h2>MARKET OVERVIEW</h2><p class="overview-subtitle">LIVE DATA · NIFTY 50 &amp; SENSEX</p></div>
-        <span class="overview-live"><i></i> LIVE DATA</span>
-      </div>
-      <div class="overview-index-grid">
-        <article class="overview-index-card nifty-accent" id="overview-nifty">
-          <div class="overview-index-name">NIFTY 50</div>
-          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-nifty-dis">--</strong><span class="overview-direction" id="overview-nifty-direction">DIS WAITING</span></div>
-          <div class="overview-weighted">Weighted /100 <strong id="overview-nifty-weighted">--</strong></div>
-          <div class="overview-mini-meta" id="overview-nifty-kmi">KMI · Waiting for data</div>
-        </article>
-        <article class="overview-index-card sensex-accent" id="overview-sensex">
-          <div class="overview-index-name">SENSEX</div>
-          <div class="overview-dis-row"><strong class="overview-dis-score" id="overview-sensex-dis">--</strong><span class="overview-direction" id="overview-sensex-direction">DIS WAITING</span></div>
-          <div class="overview-weighted">Weighted /100 <strong id="overview-sensex-weighted">--</strong></div>
-          <div class="overview-mini-meta" id="overview-sensex-kmi">KMI · Waiting for data</div>
-        </article>
-      </div>
-      <p class="overview-threshold">Weighted /100: <b>70–100 Strong Positive</b> · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative. DIS direction follows multi-timeframe technical confluence.</p>
 
-      <div class="overview-section-heading"><h3>KEY MARKET INDICATORS</h3><span>Directional /95</span></div>
-      <div class="overview-kmi-grid">
-        <div class="overview-kmi-card">
-          <div class="overview-kmi-title">NIFTY 50 · KMI SCORES</div>
-          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-nifty-directional">--</strong></div>
-          <div class="overview-score-reading" id="overview-nifty-directional-reading">Waiting for data</div>
-          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-nifty-weighted-kmi">--</strong></div>
-          <div class="overview-score-reading" id="overview-nifty-weighted-reading">Waiting for data</div>
-          <span id="overview-nifty-kmi-state">EMA · RSI · ADX</span>
-        </div>
-        <div class="overview-kmi-card">
-          <div class="overview-kmi-title">SENSEX · KMI SCORES</div>
-          <div class="overview-score-line"><span>Directional /95</span><strong id="overview-sensex-directional">--</strong></div>
-          <div class="overview-score-reading" id="overview-sensex-directional-reading">Waiting for data</div>
-          <div class="overview-score-line"><span>Weighted /100</span><strong id="overview-sensex-weighted-kmi">--</strong></div>
-          <div class="overview-score-reading" id="overview-sensex-weighted-reading">Waiting for data</div>
-          <span id="overview-sensex-kmi-state">EMA · RSI · ADX</span>
-        </div>
-      </div>
-      <p class="overview-threshold">Directional /95: <b>above +9.5 Bullish</b> · −9.5 to +9.5 Neutral · below −9.5 Bearish. If Market Breadth is incomplete, only the technical subtotal /75 is shown. Weighted /100: 70–100 Strong Positive · 55–69 Positive · 45–54 Neutral · 30–44 Negative · 0–29 Strong Negative.</p>
-      <div class="overview-section-heading"><h3>MARKET BREADTH</h3><span>Index-wise live constituent analysis</span></div>
-      <div class="overview-breadth-index-grid">
-        <div class="overview-breadth-card">
-          <h4>NIFTY 50 <span id="overview-nifty-breadth-status">Waiting for data</span></h4>
-          <div class="overview-breadth-grid">
-            <div><span>Advancing</span><strong class="breadth-up" id="overview-nifty-advancing">--</strong></div>
-            <div><span>Declining</span><strong class="breadth-down" id="overview-nifty-declining">--</strong></div>
-            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-nifty-unchanged">--</strong></div>
-            <div><span>Weighted Change</span><strong id="overview-nifty-weighted-change">--</strong></div>
-          </div>
-        </div>
-        <div class="overview-breadth-card">
-          <h4>SENSEX <span id="overview-sensex-breadth-status">Waiting for data</span></h4>
-          <div class="overview-breadth-grid">
-            <div><span>Advancing</span><strong class="breadth-up" id="overview-sensex-advancing">--</strong></div>
-            <div><span>Declining</span><strong class="breadth-down" id="overview-sensex-declining">--</strong></div>
-            <div><span>Unchanged</span><strong class="breadth-flat" id="overview-sensex-unchanged">--</strong></div>
-            <div><span>Weighted Change</span><strong id="overview-sensex-weighted-change">--</strong></div>
-          </div>
-        </div>
-      </div>
-      <p class="overview-threshold">Breadth: <b>Advancing % Growth = Bullish</b> · Declining % Growth = Bearish · Growth = Neutral.</p>
-    </section>
 
 
 
@@ -1233,13 +1170,12 @@ button,select,input{color:#17385f}
       const derivatives = makePanel('derivatives', 'Derivatives and Institutional');
       const probability = makePanel('probability', 'Probability on Candle Pattern');
 
-      // Overview order: Unified Decision first, then Market Overview, then both index charts.
+      // Overview contains only the two live charts first, followed by Unified Decision.
+      // Market Overview summary was removed here because KMI and Breadth remain in Detailed Analysis.
       const unifiedDecision = main.querySelector('#unified-decision');
-      const overviewSection = main.querySelector('#market-overview');
       const chartGrid = main.querySelector('.market-chart-grid');
-      if (unifiedDecision) overview.appendChild(unifiedDecision);
-      if (overviewSection) overview.appendChild(overviewSection);
       if (chartGrid) overview.appendChild(chartGrid);
+      if (unifiedDecision) overview.appendChild(unifiedDecision);
 
       // Keep the complete OI / Option Chain / RVOL / Institutional block together.
       const ifp = main.querySelector('#institutional-footprint');
