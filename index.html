@@ -1085,10 +1085,11 @@ button,select,input{color:#17385f}
         const result = s;
         const snapshot = result.snapshot || result;
         const changes = result.changes_pct || {};
-        const checks = result.checks || {};
         // The API can return a stored snapshot after it has aged out. Keep its
-        // measurements visible for reference, but never present its signal as current.
+        // measurements visible for reference, but never present its signal or
+        // individual confirmation checks as current.
         const isStale = payload.status === "STALE_SNAPSHOT" || Boolean(payload.stale_warning);
+        const checks = isStale ? {} : (result.checks || {});
         set("ifp-classification-value", isStale ? "STALE SNAPSHOT · NOT CURRENT" : (result.classification || "No Clear Institutional Activity"));
         set("ifp-reason", isStale
           ? (payload.stale_warning || "Stored IFP evidence is stale. Do not treat this classification as current market activity.")
