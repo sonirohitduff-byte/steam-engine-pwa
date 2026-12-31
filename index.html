@@ -842,7 +842,7 @@ button,select,input{color:#17385f}
 
       refreshButton.addEventListener("click", loadDirectionalSignals);
       loadDirectionalSignals();
-      window.setInterval(loadDirectionalSignals, 60000);
+      window.setInterval(() => { if (!document.hidden) loadDirectionalSignals(); }, 60000);
     })();
 
     if ("serviceWorker" in navigator) {
@@ -940,7 +940,7 @@ button,select,input{color:#17385f}
           status.textContent=`API connected · ${available}/2 index(es) with data · Updated ${new Date().toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})}`;
         }catch(error){cards.innerHTML=`<div class="kmi-state kmi-error">DATA UNAVAILABLE: ${safe(error.message)}</div>`;status.textContent="Key Market Indicators API unavailable";status.classList.add("kmi-error");}
       }
-      refreshButton.addEventListener("click",load);load();window.setInterval(load,60000);
+      refreshButton.addEventListener("click",load);load();window.setInterval(() => { if (!document.hidden) load(); }, 60000);
     })();
   </script>
 
@@ -1086,9 +1086,14 @@ button,select,input{color:#17385f}
         const snapshot = result.snapshot || result;
         const changes = result.changes_pct || {};
         const checks = result.checks || {};
-        set("ifp-classification-value",result.classification || "No Clear Institutional Activity");
-        set("ifp-reason",result.reason || "No classification reason supplied.");
-        const trade = result.trade_signal || {};
+        // The API can return a stored snapshot after it has aged out. Keep its
+        // measurements visible for reference, but never present its signal as current.
+        const isStale = payload.status === "STALE_SNAPSHOT" || Boolean(payload.stale_warning);
+        set("ifp-classification-value", isStale ? "STALE SNAPSHOT · NOT CURRENT" : (result.classification || "No Clear Institutional Activity"));
+        set("ifp-reason", isStale
+          ? (payload.stale_warning || "Stored IFP evidence is stale. Do not treat this classification as current market activity.")
+          : (result.reason || "No classification reason supplied."));
+        const trade = isStale ? {} : (result.trade_signal || {});
         set("trade-nifty-direction",trade.direction || "WAITING FOR DATA");
         set("trade-nifty-setup",trade.setup || "NO SIGNAL");
         set("trade-nifty-entry",trade.entry_confirmation || "WAITING");
@@ -1134,7 +1139,7 @@ button,select,input{color:#17385f}
           `<section class="ifp-check-group bearish"><h4>🐻 BEARISH CONFIRMATION</h4>${bearishChecks.map(renderCheck).join("")}</section>`;
         const age = payload.snapshot_age_minutes == null ? "Age unavailable" : `Snapshot age ${num(payload.snapshot_age_minutes)} min`;
         const time = snapshot.snapshot_time_ist ? ` · Updated ${safe(snapshot.snapshot_time_ist)} IST` : "";
-        status.textContent = `${result.evidence_status || payload.status || "Snapshot loaded"} · ${age}${time} · Worker target: 2 min`;
+        status.textContent = `${isStale ? "STALE · NOT CURRENT EVIDENCE" : (result.evidence_status || payload.status || "Snapshot loaded")} · ${age}${time} · Worker target: 2 min`;
       }
       async function load() {
         refresh.disabled=true; status.textContent="Loading latest saved snapshot...";
